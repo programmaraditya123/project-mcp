@@ -46,10 +46,9 @@ export function WorkspaceShell({ user, onLogout }: WorkspaceShellProps) {
 
       <main className={styles.main}>
         <div className={styles.hero}>
-          <h1 className={styles.heroTitle}>Hello, {user.displayName.split(" ")[0]}</h1>
+          <h1 className={styles.heroTitle}>Hello, {user.username}</h1>
           <p className={styles.heroSubtitle}>
-            Your Google session is active ({user.username ? `@${user.username}` : user.email}).
-            MCP chat &amp; Krutrim orchestration connect here next.
+            {/* MCP chat &amp; Krutrim orchestration connect here next. */}
           </p>
           <div className={styles.composerBox}>
             <span>Ask anything or invoke an MCP tool...</span>

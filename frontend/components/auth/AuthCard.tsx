@@ -19,7 +19,7 @@ export function AuthCard({ isLoading, error, onGoogleCredential }: AuthCardProps
         <SparkleIcon size={28} />
       </div>
 
-      <h1 className={styles.heading}>Welcome to Project-MCP</h1>
+      <h1 className={styles.heading}>Welcome to MCP AI</h1>
       <p className={styles.description}>
         Sign in with your Google account to connect MCP tools, stream AI responses, and
         keep your conversations synced.
@@ -36,7 +36,7 @@ export function AuthCard({ isLoading, error, onGoogleCredential }: AuthCardProps
 
       <div className={styles.footerNote}>
         <ShieldIcon size={15} />
-        <span>Google OAuth 2.0 verified • Neon PostgreSQL &amp; RedisBloom</span>
+        <span>Google OAuth 2.0</span>
       </div>
     </section>
   );
