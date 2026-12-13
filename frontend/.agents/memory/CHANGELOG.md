@@ -1,5 +1,11 @@
 # Changelog — `frontend`
 
+## [0.2.1] - 2026-12-13
+### Fixed
+- Added Next.js same-origin `/api/v1/:path*` rewrite in `next.config.ts` and browser relative `/api/v1` base URL in `services/apiClient.ts` so browser requests bypass Zoho Catalyst AppSail's `ZGS` gateway `OPTIONS` preflight CORS strip.
+- Added `Cross-Origin-Opener-Policy: same-origin-allow-popups` response header in `next.config.ts` so Google Identity Services `window.postMessage` is permitted.
+- Added `tests/auth/apiClient.test.ts` covering same-origin base URL, rewrite target, and COOP headers.
+
 ## [0.2.0] - 2026-12-13
 ### Added
 - Built Google-only OAuth UI (`AuthCard`, `GoogleSignInButton`, `UsernameSetupModal`, `WorkspaceShell`) using `.module.scss` and custom SVG icons (`BrandIcons`, `StatusIcons`).

@@ -1,8 +1,20 @@
 import { useAuthStore } from "@/stores/authStore";
 import type { ApiErrorPayload, ApiRequestOptions, GoogleAuthResponse } from "@/types/auth.types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:4000/api/v1";
+/** Resolve same-origin proxy base in browser to avoid cross-origin gateway preflights. */
+function resolveApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    return "/api/v1";
+  }
+  const configured =
+    process.env.MCP_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://127.0.0.1:4000/api/v1";
+  const trimmed = configured.replace(/\/+$/, "");
+  return trimmed.endsWith("/api/v1") ? trimmed : `${trimmed}/api/v1`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 let refreshInFlight: Promise<string | null> | null = null;
 
