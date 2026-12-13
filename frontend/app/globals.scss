@@ -1,0 +1,31 @@
+:root {
+  --surface-bg: #0d1017;
+  --surface-sidebar: #111520;
+  --surface-card: #151a26;
+  --surface-elevated: #1c2231;
+  --surface-input: #0e121b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #f3f5f9;
+  --text-secondary: #a1acc2;
+  --text-muted: #707c94;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

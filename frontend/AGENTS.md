@@ -1,3 +1,19 @@
+# AI Agent Instructions — `frontend`
+
+You are working on **`frontend`**, the **Next.js 16 + React 19 + TypeScript** conversational UI for **Project-MCP** (port `3000`, deployed manually on **Vercel**).
+
+## Before Starting Any Task
+1. Read `.agents/rules/architecture-rules.md`, `coding-standards.md`, `security-rules.md`, and `testing-rules.md`.
+2. Read `.agents/docs/TECH_STACK.md` and `SYSTEM_ARCHITECTURE.md`.
+3. Read `.agents/memory/CURRENT_STATE.md` and `TASK_TRACKER.md`.
+4. Read the relevant Next.js 16 guide inside `node_modules/next/dist/docs/` before editing App Router files.
+
+## Non-Negotiable Constraints
+- **Styling & Icons:** Use **Sass CSS Modules (`.module.scss`)** and **custom SVG icon components** (`components/icons/`). Do NOT install Tailwind CSS or external icon packs.
+- **UI Aesthetic:** Clean, responsive **Gemini / Claude / ChatGPT-inspired** interface (collapsible sidebar, centered prompt composer, streaming markdown + code blocks, collapsible MCP tool-execution cards).
+- **File size limit:** Keep every `.ts`, `.tsx`, and `.js` file strictly between **40 and 80 lines**.
+- **Backend boundary:** Talk **only** to `fastify-backend` (`NEXT_PUBLIC_API_URL`, default `http://localhost:4000/api/v1`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
