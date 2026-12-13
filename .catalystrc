@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "project": 1,
+    "env": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "81904000000114002",
+      "name": "project-mcp",
+      "domain": {
+        "id": "50048929163",
+        "name": "project-mcp-60091789678.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60091789678",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}

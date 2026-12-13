@@ -10,7 +10,7 @@ const envSchema = z.object({
     .positive()
     .default(Number(process.env.X_ZOHO_CATALYST_LISTEN_PORT || 4000)),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  FRONTEND_ORIGIN: z.string().url().default("http://localhost:3000"),
+  FRONTEND_ORIGIN: z.string().url().default("https://mcps.vidorahub.com"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   REDIS_URL: z.string().min(1, "REDIS_URL is required"),
   GOOGLE_CLIENT_ID: z.string().min(1, "GOOGLE_CLIENT_ID is required"),
@@ -25,7 +25,11 @@ export type AppEnv = z.infer<typeof envSchema>;
 
 /** Parse and validate environment variables against the service schema. */
 export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
-  const parsed = envSchema.safeParse(raw);
+  const effectiveRaw: NodeJS.ProcessEnv = {
+    ...raw,
+    PORT: raw.X_ZOHO_CATALYST_LISTEN_PORT || raw.PORT,
+  };
+  const parsed = envSchema.safeParse(effectiveRaw);
   if (!parsed.success) {
     const details = parsed.error.issues
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)

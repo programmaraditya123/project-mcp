@@ -43,6 +43,12 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   });
   await app.register(authPlugin, { env: opts.env });
 
+  app.get("/", async () => ({
+    status: "ok",
+    service: "fastify-backend",
+    message: "your fastify backend is live",
+  }));
+
   app.get("/api/v1/health", async () => {
     const [neonOk, redisOk] = await Promise.all([pingDatabase(app.db), pingRedis(app.redis)]);
     return {

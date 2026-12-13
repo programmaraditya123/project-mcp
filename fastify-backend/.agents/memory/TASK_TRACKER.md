@@ -7,8 +7,7 @@
 - [x] Implemented `modules/logs/` synchronous HTTP log client to `go-microservice` (`:8080`)
 - [x] Passed `tsc --noEmit`, `npm run build`, and `vitest run` (6/6 tests)
 - [x] Fixed `bloomPlugin` / `ioredis` startup timeout (`AVV_ERR_PLUGIN_EXEC_TIMEOUT`) when Redis is unreachable
+- [x] Added Zoho Catalyst AppSail config (`app-config.json`, `.catalystignore`) and deployed `project-mcp-fastify` to Development
 
 ## Pending
-- [ ] Populate `.env` with `DATABASE_URL`, `REDIS_URL`, and `GOOGLE_CLIENT_ID`
 - [ ] Implement `modules/mcp/` (`@modelcontextprotocol/sdk`) and `modules/chat/` SSE proxy to `fastapi-microservice` (`:8000`)
-- [ ] Add Zoho Catalyst AppSail config

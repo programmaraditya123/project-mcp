@@ -1,0 +1,12 @@
+{
+  "appsail": [
+    {
+      "source": "fastify-backend",
+      "name": "project-mcp-fastify"
+    },
+    {
+      "source": "microservices/fastapi-microservice",
+      "name": "project-mcp-fastapi"
+    }
+  ]
+}

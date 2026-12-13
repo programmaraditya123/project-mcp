@@ -1,0 +1,8 @@
+{
+  "command": "sh -c 'PYTHONPATH=./packages python3 server.py'",
+  "build_path": ".",
+  "stack": "python_3_10",
+  "env_variables": {},
+  "memory": 512,
+  "scripts": {}
+}
