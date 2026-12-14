@@ -13,8 +13,9 @@
 - `components/icons/`: `BrandIcons.tsx`, `StatusIcons.tsx`, `ChatIcons.tsx`
 - `components/auth/`: `GoogleSignInButton.tsx`, `UsernameSetupModal.tsx`, `AuthCard.tsx`, `LoginScreen.tsx` (+ `.module.scss`)
 - `components/chat/`: `ModelSwitcher.tsx`, `ToolCallCard.tsx`, `ChatMessageList.tsx`, `ChatComposer.tsx`, `ActivityLogDrawer.tsx` (+ `.module.scss`)
-- `components/workspace/`: `WorkspaceShell.tsx`, `HomeScreen.tsx` (+ `.module.scss`)
-- `tests/`: `auth/authStore.test.ts`, `auth/apiClient.test.ts`, `chat/chatStore.test.ts`
+- `components/mcp/`: `McpServerModal.tsx`, `McpServersDrawer.tsx` (+ `.module.scss`)
+- `components/workspace/`: `WorkspaceSidebar.tsx`, `WorkspaceShell.tsx`, `HomeScreen.tsx` (+ `.module.scss`)
+- `tests/`: `auth/authStore.test.ts`, `auth/apiClient.test.ts`, `chat/chatStore.test.ts`, `mcp/mcpService.test.ts` (4 files, 9/9 passing)
 
 ## Pending
-- Add custom user-configured MCP server management UI (`MCPServerList`, `MCPServerModal`)
+- Add end-to-end Playwright UI tests against live AppSail backends

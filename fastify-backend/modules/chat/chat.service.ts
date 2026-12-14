@@ -1,4 +1,5 @@
 import type { AppEnv } from "../../config/env.js";
+import type { ExternalToolForLlm } from "../mcp/mcp.types.js";
 import type {
   ChatStreamBody,
   ModelCatalogResponse,
@@ -48,24 +49,18 @@ export function createChatService(
     requestJson<UserChatLogsResponse>(`/internal/v1/logs/${encodeURIComponent(userId)}?limit=${limit}`, { method: "GET" }, requestId);
 
   const openChatStream = async (
-    payload: { userId: string; username: string | null; body: ChatStreamBody },
+    payload: { userId: string; username: string | null; body: ChatStreamBody; externalTools?: ExternalToolForLlm[]; toolCallbackUrl?: string },
     requestId: string
   ): Promise<Response> => {
-    const upstreamBody = {
-      request_id: requestId,
-      user_id: payload.userId,
-      username: payload.username,
-      conversation_id: payload.body.conversationId,
-      provider: payload.body.provider,
-      model: payload.body.model,
-      messages: payload.body.messages,
-      enable_tools: payload.body.enableTools ?? true,
-      max_tokens: payload.body.maxTokens ?? 2048,
-    };
     const res = await fetchFn(`${baseUrl}/internal/v1/chat/stream`, {
       method: "POST",
       headers: buildHeaders(requestId),
-      body: JSON.stringify(upstreamBody),
+      body: JSON.stringify({
+        request_id: requestId, user_id: payload.userId, username: payload.username,
+        conversation_id: payload.body.conversationId, provider: payload.body.provider, model: payload.body.model,
+        messages: payload.body.messages, enable_tools: payload.body.enableTools ?? true, max_tokens: payload.body.maxTokens ?? 2048,
+        external_tools: payload.externalTools ?? [], tool_callback_url: payload.toolCallbackUrl,
+      }),
       signal: AbortSignal.timeout(STREAM_TIMEOUT_MS),
     });
     if (!res.ok || !res.body) {

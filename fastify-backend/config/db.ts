@@ -1,5 +1,6 @@
 import { Pool } from "@neondatabase/serverless";
 import type { AppEnv } from "./env.js";
+import { ensureCoreSchema } from "./schema.js";
 
 export interface DatabaseClient {
   pool: Pool;
@@ -31,31 +32,9 @@ export function createDatabase(env: Pick<AppEnv, "DATABASE_URL">): DatabaseClien
   };
 }
 
-/** Ensure core Google auth and refresh token tables exist in Neon. */
+/** Ensure core Neon tables exist on startup. */
 export async function ensureAuthSchema(db: DatabaseClient): Promise<void> {
-  await db.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      google_sub TEXT UNIQUE NOT NULL,
-      email VARCHAR(255) UNIQUE NOT NULL,
-      username VARCHAR(32) UNIQUE,
-      display_name VARCHAR(120) NOT NULL,
-      avatar_url TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )
-  `);
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS refresh_tokens (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      token_hash TEXT UNIQUE NOT NULL,
-      expires_at TIMESTAMPTZ NOT NULL,
-      revoked_at TIMESTAMPTZ,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )
-  `);
+  await ensureCoreSchema(db);
 }
 
 /** Check Neon PostgreSQL connectivity for health probes. */

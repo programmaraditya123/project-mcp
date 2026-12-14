@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.models = models
     app.state.tools = tools
     app.state.chat_logger = chat_logger
-    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger)
+    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger, http_client, settings.internal_service_secret)
     logger.info("Started %s (%s/%s)", settings.service_name, settings.llm_provider, settings.llm_model)
     yield
     await http_client.aclose()

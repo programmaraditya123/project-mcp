@@ -1,5 +1,11 @@
 # Changelog — `fastify-backend`
 
+## [0.4.0] - 2026-12-14
+### Added
+- Implemented `modules/mcp/` with `@modelcontextprotocol/sdk` (`StreamableHTTPClientTransport` & `SSEClientTransport`), AES-256-GCM credential encryption (`mcp.crypto.ts`), Neon `mcp_servers` repository (`migrations/002_create_mcp_tables.sql`), tool schema validation, `/api/v1/mcp/internal/execute` callback for FastAPI, and built-in Video Sharing MCP server (`/api/v1/mcp/demo/video` exposing `find_your_videos`, `update_video_tags`, `update_video_description`).
+- Wired user-enabled external MCP tools into `modules/chat/` (`chat.controller.ts`, `chat.service.ts`).
+- Added `tests/mcp/mcp.routes.test.ts` (8/8 tests passing).
+
 ## [0.3.0] - 2026-12-14
 ### Added
 - Added JWT-protected `modules/chat/` routes (`/api/v1/chat/{models,models/select,tools,stream,logs}`) proxying synchronously over HTTP/SSE to `fastapi-microservice` with `x-internal-secret` and `x-request-id`.

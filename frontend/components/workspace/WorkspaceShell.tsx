@@ -3,11 +3,11 @@
 import { ActivityLogDrawer } from "@/components/chat/ActivityLogDrawer";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { ChatMessageList } from "@/components/chat/ChatMessageList";
-import { ModelSwitcher } from "@/components/chat/ModelSwitcher";
-import { SparkleIcon } from "@/components/icons/BrandIcons";
-import { DatabaseIcon, PlusIcon } from "@/components/icons/ChatIcons";
-import { LogoutIcon } from "@/components/icons/StatusIcons";
+import { McpServerModal } from "@/components/mcp/McpServerModal";
+import { McpServersDrawer } from "@/components/mcp/McpServersDrawer";
+import { WorkspaceSidebar } from "@/components/workspace/WorkspaceSidebar";
 import { useChat } from "@/hooks/useChat";
+import { useMcpServers } from "@/hooks/useMcpServers";
 import type { PublicUser } from "@/types/auth.types";
 import styles from "./WorkspaceShell.module.scss";
 
@@ -16,48 +16,46 @@ export interface WorkspaceShellProps {
   onLogout: () => Promise<void>;
 }
 
-/** Gemini/Claude/ChatGPT-inspired workspace with Krutrim streaming, model switching, and logs. */
+/** Gemini/Claude/ChatGPT workspace integrating Krutrim chat, MCP servers, and Cassandra logs. */
 export function WorkspaceShell({ user, onLogout }: WorkspaceShellProps) {
   const chat = useChat();
+  const mcp = useMcpServers();
+
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <div>
-          <div className={styles.brandRow}>
-            <SparkleIcon size={22} />
-            <span>Project-MCP</span>
-          </div>
-          <button type="button" className={styles.actionBtn} onClick={chat.resetConversation}>
-            <PlusIcon size={16} />
-            <span>New MCP conversation</span>
-          </button>
-          <button type="button" className={styles.actionBtn} onClick={() => chat.setDrawerOpen(true)}>
-            <DatabaseIcon size={16} />
-            <span>Cassandra Logs ({chat.logs.length})</span>
-          </button>
-          <ModelSwitcher
-            provider={chat.selectedProvider}
-            model={chat.selectedModel}
-            models={chat.catalog?.models ?? []}
-            configured={chat.catalog?.configured ?? false}
-            onSelect={chat.switchModel}
-          />
-        </div>
-        <div className={styles.userFooter}>
-          <div className={styles.userMeta}>
-            <span className={styles.userName}>{user.displayName}</span>
-            <span className={styles.userHandle}>{user.username ? `@${user.username}` : user.email}</span>
-          </div>
-          <button type="button" className={styles.logoutBtn} onClick={() => void onLogout()} aria-label="Sign out">
-            <LogoutIcon size={18} />
-          </button>
-        </div>
-      </aside>
+      <WorkspaceSidebar
+        user={user}
+        selectedProvider={chat.selectedProvider}
+        selectedModel={chat.selectedModel}
+        models={chat.catalog?.models ?? []}
+        configured={chat.catalog?.configured ?? false}
+        logsCount={chat.logs.length}
+        serversCount={mcp.servers.length}
+        onNewChat={chat.resetConversation}
+        onOpenMcp={() => mcp.setDrawerOpen(true)}
+        onOpenLogs={() => chat.setDrawerOpen(true)}
+        onSelectModel={chat.switchModel}
+        onLogout={onLogout}
+      />
       <main className={styles.main}>
         <ChatMessageList username={user.username ?? user.displayName} activeModel={chat.selectedModel} messages={chat.messages} onPromptSelect={(p) => void chat.sendMessage(p)} />
         <ChatComposer isStreaming={chat.isStreaming} enableTools={chat.enableTools} activeModel={chat.selectedModel} error={chat.error} onToggleTools={chat.setEnableTools} onSend={chat.sendMessage} onStop={chat.stopStreaming} />
       </main>
       <ActivityLogDrawer open={chat.drawerOpen} storageBackend={chat.storageBackend} logs={chat.logs} tools={chat.tools} onClose={() => chat.setDrawerOpen(false)} onRefresh={chat.refreshLogs} />
+      <McpServersDrawer
+        open={mcp.drawerOpen} servers={mcp.servers} busy={mcp.busy}
+        onClose={() => mcp.setDrawerOpen(false)}
+        onOpenAdd={() => { mcp.setEditing(null); mcp.setError(null); mcp.setModalOpen(true); }}
+        onEdit={(srv) => { mcp.setEditing(srv); mcp.setError(null); mcp.setModalOpen(true); }}
+        onToggle={mcp.toggleEnabled} onDiscover={mcp.rediscover} onDelete={mcp.removeServer}
+        onTryToolInChat={(prompt) => { mcp.setDrawerOpen(false); void chat.sendMessage(prompt); }}
+      />
+      <McpServerModal
+        key={mcp.editing?.id ?? (mcp.modalOpen ? "new" : "closed")}
+        open={mcp.modalOpen} editing={mcp.editing} busy={mcp.busy} error={mcp.error}
+        onClose={() => { mcp.setModalOpen(false); mcp.setEditing(null); }}
+        onSave={mcp.saveServer}
+      />
     </div>
   );
 }

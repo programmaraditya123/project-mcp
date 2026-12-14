@@ -19,6 +19,8 @@ const envSchema = z.object({
   FASTAPI_URL: z.string().url().default("http://localhost:8000"),
   GO_LOG_URL: z.string().url().default("http://localhost:8080"),
   INTERNAL_SERVICE_SECRET: z.string().min(8).default("dev-internal-secret"),
+  MCP_ENCRYPTION_SECRET: z.string().min(16).optional(),
+  FASTIFY_PUBLIC_URL: z.string().url().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

@@ -16,10 +16,16 @@ Base URL: `http://localhost:4000/api/v1` (or Zoho Catalyst base URL)
 ## AI Chat, Model Switcher & Cassandra Logs (`modules/chat/chat.routes.ts`, Bearer JWT)
 - `GET /chat/models` → active provider/model & Krutrim model catalog
 - `POST /chat/models/select` `{ provider, model }` → switch default AI model at runtime
-- `GET /chat/tools` → registered MCP tools and how each works
-- `POST /chat/stream` → SSE stream proxied synchronously from `fastapi-microservice`
+- `GET /chat/tools` → built-in + user's enabled MCP server tools
+- `POST /chat/stream` → SSE stream proxied synchronously from `fastapi-microservice` with user's enabled external MCP tools & callback URL
 - `GET /chat/logs?limit=25` → per-user Q&A and MCP tool execution logs from Cassandra/fallback
 
-## Internal Outbound Contracts
-- `POST ${FASTAPI_URL}/internal/v1/chat/stream`
-- `GET ${FASTAPI_URL}/internal/v1/models`, `POST ${FASTAPI_URL}/internal/v1/models/select`, `GET ${FASTAPI_URL}/internal/v1/tools`, `GET ${FASTAPI_URL}/internal/v1/logs/:userId`
+## MCP Servers & Tool Calling (`modules/mcp/mcp.routes.ts`, Bearer JWT unless noted)
+- `GET /mcp/servers` → list user's MCP server configs (masked auth status, never secrets) and discovered tools
+- `POST /mcp/servers` → register & authenticate a remote MCP server, encrypt credentials, and auto-discover tools via `@modelcontextprotocol/sdk`
+- `PATCH /mcp/servers/:id` → update name, URL, transport, auth credentials, or enabled toggle
+- `POST /mcp/servers/:id/discover` → connect via `@modelcontextprotocol/sdk`, test auth, and refresh `discovered_tools`
+- `POST /mcp/servers/:id/execute` `{ toolName, arguments }` → validate arguments & execute one MCP tool directly
+- `DELETE /mcp/servers/:id` → delete user-owned MCP server
+- `POST /mcp/internal/execute` (`x-internal-secret`) → internal callback invoked by `fastapi-microservice` when Krutrim requests a user's external MCP tool
+- `POST|GET|DELETE /mcp/demo/video` (Bearer token `demo-video-token`) → built-in Streamable HTTP demo MCP server exposing `find_your_videos`, `update_video_tags`, and `update_video_description`

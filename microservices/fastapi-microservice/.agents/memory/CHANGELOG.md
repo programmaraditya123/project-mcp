@@ -1,5 +1,10 @@
 # Changelog — `fastapi-microservice`
 
+## [0.3.1] - 2026-12-14
+### Added
+- Added user-authenticated external MCP tool forwarding (`app/schemas/mcp.py`, `app/mcp/external_runner.py`, `app/services/chat_service.py`) calling back `fastify-backend` `/api/v1/mcp/internal/execute` and recording external MCP tool traces in Astra DB / Cassandra `user_chat_logs`.
+- Added `tests/test_external_mcp.py` (7/7 `pytest` passing).
+
 ## [0.3.0] - 2026-12-14
 ### Added
 - Built pluggable LLM adapter layer (`app/llm/`) with Krutrim Cloud streaming & tool-calling (`gpt-oss-120b` default, `gpt-oss-20b`, `gemma-4-31b-it`, `Qwen3.5-9B`, plus runtime model switching via `POST /internal/v1/models/select`).

@@ -1,5 +1,10 @@
 # Changelog — `frontend`
 
+## [0.4.0] - 2026-12-14
+### Added
+- Built authenticated remote MCP server management UI (`McpServersDrawer`, `McpServerModal`, `WorkspaceSidebar`, `useMcpServers`, `mcpService`, `mcp.types.ts`) supporting Streamable HTTP / SSE transports, Bearer / API-key auth, tool discovery, and a 1-click Sample Video Sharing MCP loader.
+- Added `tests/mcp/mcpService.test.ts`.
+
 ## [0.3.0] - 2026-12-14
 ### Added
 - Built interactive Gemini/Claude-style Krutrim AI chat workspace (`ChatMessageList`, `ChatComposer`, `ModelSwitcher`, `ToolCallCard`, `ActivityLogDrawer`) with `react-markdown` + `remark-gfm`, SSE streaming (`lib/sseParser.ts`, `services/chatService.ts`, `hooks/useChat.ts`, `stores/chatStore.ts`), runtime model switching, and per-user Cassandra audit log inspection.
