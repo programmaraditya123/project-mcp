@@ -1,5 +1,10 @@
 # Changelog — `fastify-backend`
 
+## [0.3.0] - 2026-12-14
+### Added
+- Added JWT-protected `modules/chat/` routes (`/api/v1/chat/{models,models/select,tools,stream,logs}`) proxying synchronously over HTTP/SSE to `fastapi-microservice` with `x-internal-secret` and `x-request-id`.
+- Added `tests/chat/chat.routes.test.ts` verifying auth enforcement, SSE forwarding, and log retrieval.
+
 ## [0.2.2] - 2026-12-13
 ### Added
 - Added root `GET /` live endpoint in `app.ts`, `X_ZOHO_CATALYST_LISTEN_PORT` precedence in `config/env.ts`, `app-config.json`, and `.catalystignore`.

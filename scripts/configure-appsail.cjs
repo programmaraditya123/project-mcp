@@ -28,6 +28,8 @@ async function main() {
   if (!fastify || !fastapi) throw new Error("Deploy both project-mcp-fastify and project-mcp-fastapi first.");
 
   const src = parseEnv(fs.readFileSync(path.join(root, "fastify-backend/.env"), "utf8"));
+  const fastApiEnvPath = path.join(root, "microservices/fastapi-microservice/.env");
+  const fastApiSrc = fs.existsSync(fastApiEnvPath) ? parseEnv(fs.readFileSync(fastApiEnvPath, "utf8")) : {};
   for (const k of ["DATABASE_URL", "REDIS_URL", "GOOGLE_CLIENT_ID", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"]) {
     if (!src[k]) throw new Error(`Missing required env key in fastify-backend/.env: ${k}`);
   }
@@ -38,6 +40,14 @@ async function main() {
     ...(fastapi.configuration?.environment?.variables || {}),
     SERVICE_NAME: "fastapi-microservice",
     ENVIRONMENT: "production",
+    LLM_PROVIDER: fastApiSrc.LLM_PROVIDER || "krutrim",
+    LLM_MODEL: fastApiSrc.LLM_MODEL || "gpt-oss-120b",
+    ...(fastApiSrc.KRUTRIM_API_KEY ? { KRUTRIM_API_KEY: fastApiSrc.KRUTRIM_API_KEY } : {}),
+    ...(fastApiSrc.ASTRA_DB_API_ENDPOINT && fastApiSrc.ASTRA_DB_APPLICATION_TOKEN ? {
+      ASTRA_DB_API_ENDPOINT: fastApiSrc.ASTRA_DB_API_ENDPOINT,
+      ASTRA_DB_APPLICATION_TOKEN: fastApiSrc.ASTRA_DB_APPLICATION_TOKEN,
+      ASTRA_DB_KEYSPACE: fastApiSrc.ASTRA_DB_KEYSPACE || "project_mcp_logs",
+    } : {}),
     INTERNAL_SERVICE_SECRET: secret,
     LOG_LEVEL: "info",
   });

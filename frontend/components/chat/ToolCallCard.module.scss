@@ -1,0 +1,67 @@
+.card {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+  font-size: 0.82rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.ok {
+  color: #34d399;
+}
+
+.error {
+  color: #f87171;
+}
+
+.running {
+  color: #fbbf24;
+}
+
+.details {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.howText {
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.pre {
+  padding: 0.55rem;
+  border-radius: 8px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.76rem;
+  overflow-x: auto;
+}

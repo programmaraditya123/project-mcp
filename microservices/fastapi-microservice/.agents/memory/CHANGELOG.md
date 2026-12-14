@@ -1,5 +1,12 @@
 # Changelog — `fastapi-microservice`
 
+## [0.3.0] - 2026-12-14
+### Added
+- Built pluggable LLM adapter layer (`app/llm/`) with Krutrim Cloud streaming & tool-calling (`gpt-oss-120b` default, `gpt-oss-20b`, `gemma-4-31b-it`, `Qwen3.5-9B`, plus runtime model switching via `POST /internal/v1/models/select`).
+- Added Python MCP tool registry (`calculate_math`, `get_utc_time`, `validate_json`, `analyze_text_stats`) with execution timing & self-documenting explanations.
+- Added direct DataStax Astra DB / Cassandra per-user Q&A + tool-usage audit logger (`app/logs/`, `migrations/001_chat_tool_logs.cql`) with memory ring-buffer fallback and `GET /internal/v1/logs/{user_id}`.
+- Added `pytest.ini` and `tests/test_ai_layer.py` (6/6 tests passing).
+
 ## [0.2.0] - 2026-12-13
 ### Added
 - Implemented `app/core/config.py`, `app/api/health.py` (`/`, `/health`, `/api/v1/live` returning `"your fastapi backend is live"`), `main.py`, `server.py`, `requirements.txt`, `.env.example`, and `tests/test_live.py` (all `.py` files 40–80 lines, 5/5 `pytest` passing).

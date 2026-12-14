@@ -1,37 +1,49 @@
-"""FastAPI application factory, request correlation middleware, and error handling."""
+"""FastAPI application factory, lifespan wiring, correlation IDs, and error handling."""
 from __future__ import annotations
 
-import logging
-import uuid
 from contextlib import asynccontextmanager
+import logging
 from typing import AsyncIterator
+import uuid
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
+import httpx
 
+from app.api.chat import router as chat_router
 from app.api.health import router as health_router
 from app.core.config import get_settings
+from app.llm.krutrim_adapter import KrutrimAdapter
+from app.llm.registry import ModelRegistry
+from app.logs.cassandra_logger import CassandraChatLogger
+from app.mcp.registry import MCPToolRegistry
+from app.services.chat_service import ChatOrchestrator
 
 logger = logging.getLogger("fastapi-microservice")
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Initialize settings on startup and log clean shutdown."""
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Initialize shared HTTP pool, Krutrim adapter, MCP tools, and Cassandra logger."""
     settings = get_settings()
-    logger.info("Starting %s in %s mode", settings.service_name, settings.environment)
+    http_client = httpx.AsyncClient()
+    models = ModelRegistry(settings)
+    models.register_adapter(KrutrimAdapter(http_client, settings))
+    tools = MCPToolRegistry()
+    chat_logger = CassandraChatLogger(http_client, settings)
+    app.state.http_client = http_client
+    app.state.models = models
+    app.state.tools = tools
+    app.state.chat_logger = chat_logger
+    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger)
+    logger.info("Started %s (%s/%s)", settings.service_name, settings.llm_provider, settings.llm_model)
     yield
-    logger.info("Shutting down %s", settings.service_name)
+    await http_client.aclose()
 
 
 def create_app() -> FastAPI:
     """Build and configure the FastAPI application instance."""
-    settings = get_settings()
-    app = FastAPI(
-        title="Project-MCP FastAPI Microservice",
-        version="0.1.0",
-        lifespan=lifespan,
-    )
+    app = FastAPI(title="Project-MCP FastAPI Microservice", version="0.2.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next) -> Response:
@@ -43,18 +55,13 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
-        request_id = getattr(request.state, "request_id", None)
         return JSONResponse(
             status_code=500,
-            content={
-                "error": "INTERNAL_ERROR",
-                "message": "Internal server error",
-                "request_id": request_id,
-            },
+            content={"error": "INTERNAL_ERROR", "message": "Internal server error", "request_id": getattr(request.state, "request_id", None)},
         )
 
     app.include_router(health_router)
-    logger.debug("Mounted routes for %s", settings.service_name)
+    app.include_router(chat_router)
     return app
 
 

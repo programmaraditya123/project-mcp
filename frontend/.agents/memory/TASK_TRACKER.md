@@ -8,6 +8,7 @@
 - [x] Built `/login` (`AuthCard`, `GoogleSignInButton`) and `/` (`WorkspaceShell`, `UsernameSetupModal`)
 - [x] Verified `tsc --noEmit`, `eslint`, `vitest`, and `next build`
 - [x] Added Next.js same-origin `/api/v1/:path*` rewrite proxy (`next.config.ts`, `apiClient.ts`) and `Cross-Origin-Opener-Policy: same-origin-allow-popups` header for Google OAuth
+- [x] Built Krutrim streaming chat UI (`ChatMessageList`, `ChatComposer`, `ModelSwitcher`, `ToolCallCard`, `ActivityLogDrawer`, `useChat`, `chatStore`, `chatService`, `sseParser`) with `react-markdown` + `remark-gfm`
 
 ## Pending
-- [ ] Build chat streaming UI (`react-markdown`, `remark-gfm`, `shiki`) and MCP tool cards
+- [ ] Add multi-server MCP config management UI (`MCPServerList`, `MCPServerModal`)

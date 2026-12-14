@@ -6,6 +6,7 @@ import { pingDatabase, type DatabaseClient } from "./config/db.js";
 import type { AppEnv } from "./config/env.js";
 import { pingRedis, type RedisClient } from "./config/redis.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { chatRoutes } from "./modules/chat/chat.routes.js";
 import type { GoogleTokenVerifier } from "./modules/auth/google.verifier.js";
 import authPlugin from "./plugins/auth.plugin.js";
 import bloomPlugin from "./plugins/bloom.plugin.js";
@@ -64,6 +65,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     env: opts.env,
     googleVerifier: opts.googleVerifier,
   });
+  await app.register(chatRoutes, { prefix: "/api/v1/chat", env: opts.env });
 
   app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, _req, reply) => {
     const statusCode = err.statusCode ?? 500;

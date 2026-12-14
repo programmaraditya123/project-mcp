@@ -1,5 +1,10 @@
 # Changelog — `frontend`
 
+## [0.3.0] - 2026-12-14
+### Added
+- Built interactive Gemini/Claude-style Krutrim AI chat workspace (`ChatMessageList`, `ChatComposer`, `ModelSwitcher`, `ToolCallCard`, `ActivityLogDrawer`) with `react-markdown` + `remark-gfm`, SSE streaming (`lib/sseParser.ts`, `services/chatService.ts`, `hooks/useChat.ts`, `stores/chatStore.ts`), runtime model switching, and per-user Cassandra audit log inspection.
+- Added `tests/chat/chatStore.test.ts` covering Zustand chat state and chunked SSE decoding.
+
 ## [0.2.1] - 2026-12-13
 ### Fixed
 - Added Next.js same-origin `/api/v1/:path*` rewrite in `next.config.ts` and browser relative `/api/v1` base URL in `services/apiClient.ts` so browser requests bypass Zoho Catalyst AppSail's `ZGS` gateway `OPTIONS` preflight CORS strip.

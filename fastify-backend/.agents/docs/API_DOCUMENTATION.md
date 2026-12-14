@@ -13,11 +13,13 @@ Base URL: `http://localhost:4000/api/v1` (or Zoho Catalyst base URL)
 - `POST /auth/logout` (HTTP-only cookie) → `204`
 - `GET /auth/me` (Bearer JWT) → `200` `{ user }`
 
-## Planned Chat & MCP (`modules/chat/`, `modules/mcp/`)
-- `GET /conversations` / `POST /conversations` / `DELETE /conversations/:id`
-- `POST /conversations/:id/messages` → `text/event-stream`
-- `GET /mcp/servers` / `POST /mcp/servers` / `POST /mcp/tools/execute`
+## AI Chat, Model Switcher & Cassandra Logs (`modules/chat/chat.routes.ts`, Bearer JWT)
+- `GET /chat/models` → active provider/model & Krutrim model catalog
+- `POST /chat/models/select` `{ provider, model }` → switch default AI model at runtime
+- `GET /chat/tools` → registered MCP tools and how each works
+- `POST /chat/stream` → SSE stream proxied synchronously from `fastapi-microservice`
+- `GET /chat/logs?limit=25` → per-user Q&A and MCP tool execution logs from Cassandra/fallback
 
 ## Internal Outbound Contracts
 - `POST ${FASTAPI_URL}/internal/v1/chat/stream`
-- `POST ${GO_LOG_URL}/internal/v1/logs`
+- `GET ${FASTAPI_URL}/internal/v1/models`, `POST ${FASTAPI_URL}/internal/v1/models/select`, `GET ${FASTAPI_URL}/internal/v1/tools`, `GET ${FASTAPI_URL}/internal/v1/logs/:userId`

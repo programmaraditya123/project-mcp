@@ -5,8 +5,7 @@
 - [x] Created `requirements.txt`, `.env.example`, `app/core/config.py`, `app/api/health.py`, `main.py`, and `server.py` (all `.py` 40–80 lines)
 - [x] Added `tests/test_live.py` (`pytest` 5/5 passing) and Zoho Catalyst AppSail config (`app-config.json`, `.catalystignore`, Linux `packages/`)
 - [x] Deployed `project-mcp-fastapi` to Zoho Catalyst AppSail Development (`https://project-mcp-fastapi-50048929163.development.catalystappsail.in`)
+- [x] Implemented pluggable Krutrim LLM layer (`app/llm/{base,catalog,krutrim_adapter,normalizer,registry}.py`), Python MCP tools (`app/mcp/`), direct Astra DB / Cassandra per-user logger (`app/logs/`, `migrations/001_chat_tool_logs.cql`), streaming chat orchestrator (`app/services/chat_service.py`), and `tests/test_ai_layer.py` (6/6 `pytest` passing)
 
 ## Pending
-- [ ] Implement `app/core/{security.py,exceptions.py}` and `app/schemas/`
-- [ ] Implement `app/llm/` (`base.py`, `krutrim_adapter.py`, `registry.py`, `normalizer.py`)
-- [ ] Implement `app/services/chat_service.py` and `app/api/{chat.py,models.py}`
+- [ ] Populate `KRUTRIM_API_KEY` and Astra DB / Cassandra credentials in `.env` and AppSail config

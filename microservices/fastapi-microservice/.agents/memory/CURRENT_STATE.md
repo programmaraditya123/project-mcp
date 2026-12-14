@@ -1,12 +1,17 @@
 # Current State — `fastapi-microservice`
 
-**Last Updated:** 2026-12-13
-**Phase:** Live FastAPI service deployed to Zoho Catalyst AppSail (Development); `app/llm/` and `app/mcp/` modules pending.
+**Last Updated:** 2026-12-14
+**Phase:** Krutrim AI orchestration (`gpt-oss-120b` default + runtime model switcher), Python MCP tools, and direct Cassandra/Astra per-user chat logger implemented and tested.
 
-## Existing Files on Disk (all `.py` files 40–80 lines)
-- `main.py` (61 lines), `server.py` (41 lines), `requirements.txt`, `.env.example`, `app-config.json`, `.catalystignore`
-- `app/core/config.py` (48 lines), `app/api/health.py` (51 lines) (`/`, `/health`, `/api/v1/live` -> `"your fastapi backend is live"`)
-- `tests/test_live.py` (52 lines, 5/5 `pytest` passing)
+## Existing Files on Disk (all 20 `.py` files 41–80 lines)
+- `main.py`, `server.py`, `requirements.txt`, `pytest.ini`, `.env.example`, `app-config.json`, `.catalystignore`, `migrations/001_chat_tool_logs.cql`
+- `app/core/`: `config.py`, `security.py`
+- `app/schemas/`: `chat.py`, `logs.py`
+- `app/llm/`: `base.py`, `catalog.py`, `krutrim_adapter.py`, `normalizer.py`, `registry.py`
+- `app/mcp/`: `builtin_tools.py`, `registry.py`
+- `app/logs/`: `astra_client.py`, `cassandra_logger.py`
+- `app/services/chat_service.py`, `app/api/`: `health.py`, `chat.py`
+- `tests/`: `test_live.py`, `test_ai_layer.py` (6/6 `pytest` passing)
 - `packages/` (gitignored Linux `manylinux2014_x86_64` Python 3.10 runtime wheels for AppSail)
 
 ## Catalyst AppSail (Development)
@@ -14,4 +19,4 @@
 - Service: `project-mcp-fastapi` (`81904000000117001`) -> `https://project-mcp-fastapi-50048929163.development.catalystappsail.in`
 
 ## Pending
-- Implement `app/llm/` (`base.py`, `krutrim_adapter.py`, `registry.py`, `normalizer.py`), `app/mcp/`, `app/services/`, `app/schemas/`
+- Supply `KRUTRIM_API_KEY` (and optional Astra DB / Cassandra credentials) and redeploy both AppSail services

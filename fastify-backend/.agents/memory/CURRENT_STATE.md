@@ -9,11 +9,12 @@
 - `plugins/`: `database.plugin.ts`, `bloom.plugin.ts`, `auth.plugin.ts`
 - `modules/logs/`: `log.types.ts`, `log.client.ts`, `log.service.ts`
 - `modules/auth/`: `auth.types.ts`, `auth.schema.ts`, `auth.bloom.ts`, `auth.repository.ts`, `token.repository.ts`, `google.verifier.ts`, `token.service.ts`, `auth.service.ts`, `auth.controller.ts`, `auth.routes.ts`
-- `tests/auth/`: `auth.bloom.test.ts`, `auth.routes.test.ts` (6/6 passing)
+- `modules/chat/`: `chat.types.ts`, `chat.schema.ts`, `chat.service.ts`, `chat.controller.ts`, `chat.routes.ts`
+- `tests/`: `auth/auth.bloom.test.ts`, `auth/auth.routes.test.ts`, `chat/chat.routes.test.ts` (7/7 passing)
 
 ## Catalyst AppSail (Development)
 - Project: `project-mcp` (`81904000000114002`)
 - Service: `project-mcp-fastify` (`81904000000119001`) -> `https://project-mcp-fastify-50048929163.development.catalystappsail.in`
 
 ## Pending
-- Implement `modules/mcp/` and `modules/chat/`
+- Implement `modules/mcp/` (user-supplied MCP servers) and Neon conversation history persistence

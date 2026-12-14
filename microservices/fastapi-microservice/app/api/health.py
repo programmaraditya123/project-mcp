@@ -17,19 +17,28 @@ class LiveStatusResponse(BaseModel):
     service: str
     environment: str
     message: str
+    provider: str
+    model: str
+    log_backend: str
     request_id: str | None = None
 
 
 def _build_live_payload(request: Request) -> LiveStatusResponse:
-    """Construct consistent liveness response with request correlation ID."""
+    """Construct consistent liveness response with active AI model & log backend."""
     settings = get_settings()
-    request_id = getattr(request.state, "request_id", None)
+    models = getattr(request.app.state, "models", None)
+    chat_logger = getattr(request.app.state, "chat_logger", None)
+    provider, model = models.get_selection() if models else (settings.llm_provider, settings.llm_model)
+    log_backend = chat_logger.backend if chat_logger else "memory_fallback"
     return LiveStatusResponse(
         status="ok",
         service=settings.service_name,
         environment=settings.environment,
         message=LIVE_MESSAGE,
-        request_id=request_id,
+        provider=provider,
+        model=model,
+        log_backend=log_backend,
+        request_id=getattr(request.state, "request_id", None),
     )
 
 
