@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { UsernameSetupModal } from "@/components/auth/UsernameSetupModal";
+import { SparkleIcon } from "@/components/icons/BrandIcons";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import styles from "@/app/login/login.module.scss";
 
-/** Client login flow managing Google OAuth sign-in and first-time username claim. */
+/** Client login flow managing Google OAuth sign-in, theme switching, and username setup. */
 export function LoginScreen() {
   const router = useRouter();
   const {
@@ -29,19 +31,36 @@ export function LoginScreen() {
   if (!isHydrated) {
     return (
       <main className={styles.container}>
-        <p className={styles.loader}>Restoring session...</p>
+        <div className={styles.topBar}>
+          <span className={styles.brandMark}>
+            <SparkleIcon size={20} />
+            <span>Project-MCP</span>
+          </span>
+          <ThemeToggle variant="segmented" />
+        </div>
+        <div className={styles.centerStage}>
+          <p className={styles.loader}>Restoring session...</p>
+        </div>
       </main>
     );
   }
 
   return (
     <main className={styles.container}>
-      <AuthCard
-        isLoading={isLoading}
-        error={error}
-        onGoogleCredential={authenticateGoogle}
-      />
-
+      <header className={styles.topBar}>
+        <span className={styles.brandMark}>
+          <SparkleIcon size={20} />
+          <span>Project-MCP</span>
+        </span>
+        <ThemeToggle variant="segmented" />
+      </header>
+      <div className={styles.centerStage}>
+        <AuthCard
+          isLoading={isLoading}
+          error={error}
+          onGoogleCredential={authenticateGoogle}
+        />
+      </div>
       {user && needsUsername && (
         <UsernameSetupModal
           user={user}

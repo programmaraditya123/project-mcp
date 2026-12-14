@@ -13,12 +13,16 @@ Base URL: `http://localhost:4000/api/v1` (or Zoho Catalyst base URL)
 - `POST /auth/logout` (HTTP-only cookie) → `204`
 - `GET /auth/me` (Bearer JWT) → `200` `{ user }`
 
-## AI Chat, Model Switcher & Cassandra Logs (`modules/chat/chat.routes.ts`, Bearer JWT)
+## AI Chat, Model Switcher & Conversation History (`modules/chat/chat.routes.ts`, Bearer JWT)
 - `GET /chat/models` → active provider/model & Krutrim model catalog
 - `POST /chat/models/select` `{ provider, model }` → switch default AI model at runtime
 - `GET /chat/tools` → built-in + user's enabled MCP server tools
 - `POST /chat/stream` → SSE stream proxied synchronously from `fastapi-microservice` with user's enabled external MCP tools & callback URL
-- `GET /chat/logs?limit=25` → per-user Q&A and MCP tool execution logs from Cassandra/fallback
+- `GET /chat/logs?limit=25` → per-user Q&A and MCP tool execution audit logs (separate from conversation history)
+- `GET /chat/conversations?limit=50` → list user's stored conversations from Astra DB / Cassandra ordered by pinned + `updated_at`
+- `GET /chat/conversations/:conversationId` → fetch a single conversation and its ordered message history
+- `PATCH /chat/conversations/:conversationId` `{ title?, pinned? }` → rename or pin/unpin a conversation
+- `DELETE /chat/conversations/:conversationId` → delete a conversation and its stored messages
 
 ## MCP Servers & Tool Calling (`modules/mcp/mcp.routes.ts`, Bearer JWT unless noted)
 - `GET /mcp/servers` → list user's MCP server configs (masked auth status, never secrets) and discovered tools

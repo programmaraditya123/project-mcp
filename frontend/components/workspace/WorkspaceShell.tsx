@@ -1,61 +1,72 @@
 "use client";
 
-import { ActivityLogDrawer } from "@/components/chat/ActivityLogDrawer";
+import { useRouter } from "next/navigation";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { ChatMessageList } from "@/components/chat/ChatMessageList";
-import { McpServerModal } from "@/components/mcp/McpServerModal";
-import { McpServersDrawer } from "@/components/mcp/McpServersDrawer";
+import { WorkspaceDrawers } from "@/components/workspace/WorkspaceDrawers";
+import { WorkspaceHeader } from "@/components/workspace/WorkspaceHeader";
 import { WorkspaceSidebar } from "@/components/workspace/WorkspaceSidebar";
 import { useChat } from "@/hooks/useChat";
 import { useMcpServers } from "@/hooks/useMcpServers";
 import type { PublicUser } from "@/types/auth.types";
-import type { McpServerItem } from "@/types/mcp.types";
 import styles from "./WorkspaceShell.module.scss";
 
 export interface WorkspaceShellProps { user: PublicUser; onLogout: () => Promise<void>; }
 
-/** Gemini/Claude/ChatGPT workspace integrating Krutrim chat, Universal MCP, and Cassandra logs. */
+const QUICK_PROMPTS = [
+  "Calculate (128 * 42) / 7 using the math tool",
+  "What is the current UTC time?",
+  'Validate this JSON: {"service": "mcp", "live": true}',
+];
+
+/** ChatGPT-inspired Project-MCP workspace with collapsible rail and centered hero composer. */
 export function WorkspaceShell({ user, onLogout }: WorkspaceShellProps) {
+  const router = useRouter();
   const chat = useChat();
   const mcp = useMcpServers();
+  const openPlugins = () => router.push("/plugins");
+  const openLibrary = () => router.push("/library");
 
-  const handleReconnect = async (srv: McpServerItem) => {
-    if (srv.authType === "oauth2_1" && (!srv.hasCredentials || srv.connectionStatus === "REAUTHORIZATION_REQUIRED" || srv.connectionStatus === "AUTHENTICATION_FAILED")) {
-      await mcp.launchOAuth(srv.id);
-      return;
-    }
-    await mcp.connect(srv.id);
-  };
+  const composer = (
+    <ChatComposer
+      isStreaming={chat.isStreaming} enableTools={chat.enableTools} toolsCount={chat.tools.length}
+      activeModel={chat.selectedModel} error={chat.error} centered={chat.messages.length === 0}
+      onToggleTools={chat.setEnableTools} onSend={chat.sendMessage} onStop={chat.stopStreaming}
+      onOpenMcp={openPlugins}
+    />
+  );
 
   return (
     <div className={styles.shell}>
       <WorkspaceSidebar
-        user={user} selectedProvider={chat.selectedProvider} selectedModel={chat.selectedModel}
-        models={chat.catalog?.models ?? []} configured={chat.catalog?.configured ?? false}
-        logsCount={chat.logs.length} serversCount={mcp.servers.length}
-        onNewChat={chat.resetConversation} onOpenMcp={() => mcp.setDrawerOpen(true)}
-        onOpenLogs={() => chat.setDrawerOpen(true)} onSelectModel={chat.switchModel} onLogout={onLogout}
+        user={user} activeRoute="chat" activeId={chat.conversationId} activeMessages={chat.messages}
+        conversations={chat.conversations} serversCount={mcp.servers.length}
+        onNewChat={chat.resetConversation} onSelectConversation={(id) => void chat.selectConversation(id)}
+        onTogglePin={(id, p) => void chat.togglePinConversation(id, p)} onDeleteConversation={(id) => void chat.deleteConversation(id)}
+        onOpenLibrary={openLibrary} onOpenMcp={openPlugins} onLogout={onLogout}
       />
       <main className={styles.main}>
-        <ChatMessageList username={user.username ?? user.displayName} activeModel={chat.selectedModel} messages={chat.messages} onPromptSelect={(p) => void chat.sendMessage(p)} />
-        <ChatComposer isStreaming={chat.isStreaming} enableTools={chat.enableTools} toolsCount={chat.tools.length} activeModel={chat.selectedModel} error={chat.error} onToggleTools={chat.setEnableTools} onSend={chat.sendMessage} onStop={chat.stopStreaming} />
+        <WorkspaceHeader
+          selectedProvider={chat.selectedProvider} selectedModel={chat.selectedModel}
+          models={chat.catalog?.models ?? []} configured={chat.catalog?.configured ?? false}
+          serversCount={mcp.servers.length} onNewChat={chat.resetConversation}
+          onOpenMcp={openPlugins} onSelectModel={chat.switchModel}
+        />
+        {chat.messages.length === 0 ? (
+          <section className={styles.emptyStage}>
+            <h1 className={styles.heroTitle}>Where should we begin?</h1>
+            <div className={styles.composerHalo}>{composer}</div>
+            <div className={styles.starterRow}>
+              {QUICK_PROMPTS.map((p) => (
+                <button key={p} type="button" className={styles.starterChip} onClick={() => void chat.sendMessage(p)}>{p}</button>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <><ChatMessageList activeModel={chat.selectedModel} messages={chat.messages} />{composer}</>
+        )}
       </main>
-      <ActivityLogDrawer open={chat.drawerOpen} storageBackend={chat.storageBackend} logs={chat.logs} tools={chat.tools} onClose={() => chat.setDrawerOpen(false)} onRefresh={chat.refreshLogs} />
-      <McpServersDrawer
-        open={mcp.drawerOpen} servers={mcp.servers} details={mcp.details} busy={mcp.busy} error={mcp.error}
-        onClose={() => mcp.setDrawerOpen(false)} onBackToList={() => mcp.setDetails(null)}
-        onOpenAdd={() => { mcp.setEditing(null); mcp.setDiscovery(null); mcp.setError(null); mcp.setModalOpen(true); }}
-        onEdit={(srv) => { mcp.setEditing(srv); mcp.setDiscovery(null); mcp.setError(null); mcp.setModalOpen(true); }}
-        onManage={mcp.openDetails} onConnect={mcp.connect} onReconnect={handleReconnect} onDisconnect={mcp.disconnect}
-        onRefreshTools={mcp.refreshTools} onToggleTool={mcp.toggleTool} onRunTestTool={mcp.runTestTool}
-        onRevokeAuth={mcp.revokeAuth} onDelete={mcp.removeServer}
-      />
-      <McpServerModal
-        key={mcp.editing?.id ?? (mcp.modalOpen ? "new" : "closed")}
-        open={mcp.modalOpen} editing={mcp.editing} busy={mcp.busy} error={mcp.error} discovery={mcp.discovery}
-        onClose={() => { mcp.setModalOpen(false); mcp.setEditing(null); }}
-        onDiscover={mcp.discoverUrl} onSave={mcp.saveServer}
-      />
+      <WorkspaceDrawers mcp={mcp} />
     </div>
   );
 }

@@ -1,5 +1,11 @@
 # Changelog — `fastapi-microservice`
 
+## [0.4.0] - 2026-12-14
+### Added
+- Built separate Astra DB / Cassandra conversation history storage (`migrations/002_conversations.cql`, `app/schemas/conversations.py`, `app/logs/astra_conversations.py`, `app/logs/conversation_store.py`, `app/api/conversations.py`), keeping `user_chat_logs` strictly for audit logs while persisting per-conversation metadata (`conversations`) and ordered messages (`conversation_messages`).
+- Wired `ChatOrchestrator.stream_turn` (`app/services/chat_service.py`) and `main.py` to persist conversation turns and serve `/internal/v1/conversations/{user_id}` CRUD endpoints.
+- Added `tests/test_conversations.py` (`python -m pytest`: 8/8 passing).
+
 ## [0.3.2] - 2026-12-14
 ### Added
 - Updated `app/schemas/mcp.py`, `app/mcp/external_runner.py`, and `app/services/chat_service.py` to frame external MCP descriptions and tool results as untrusted external data, propagate structured MCP/auth errors, and emit `serverName` metadata in `tool_call` SSE events.

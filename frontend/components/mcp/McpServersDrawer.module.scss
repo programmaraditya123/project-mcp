@@ -4,7 +4,7 @@
   z-index: 40;
   display: flex;
   justify-content: flex-end;
-  background: rgba(5, 8, 15, 0.65);
+  background: var(--overlay-bg);
 }
 
 .drawer {
@@ -14,6 +14,7 @@
   flex-direction: column;
   background: var(--surface-sidebar);
   border-left: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-popover);
 }
 
 .header {
@@ -43,11 +44,15 @@
   padding: 0.45rem 0.85rem;
   border-radius: 10px;
   border: none;
-  background: #60a5fa;
-  color: #0b101b;
+  background: var(--accent-primary);
+  color: var(--accent-on);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
 }
 
 .body {
@@ -102,15 +107,15 @@
 .toolChip {
   padding: 0.32rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  background: rgba(96, 165, 250, 0.1);
-  color: #93c5fd;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: 0.75rem;
   cursor: pointer;
 }
 
 .err {
-  color: #fca5a5;
+  color: var(--error-text);
   font-size: 0.78rem;
 }
 
@@ -118,16 +123,17 @@
   margin: 0.5rem 1.25rem 0;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  background: rgba(248, 113, 113, 0.14);
-  color: #fecaca;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
   font-size: 0.78rem;
 }
 
 .badge {
   padding: 0.18rem 0.5rem;
   border-radius: 999px;
-  background: rgba(96, 165, 250, 0.15);
-  color: #93c5fd;
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: 0.68rem;
   font-weight: 600;
 }
@@ -151,7 +157,8 @@
   margin: 0.35rem 0 0;
   padding: 0.5rem;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-code);
   font-size: 0.72rem;
   overflow-x: auto;
 }
@@ -162,6 +169,6 @@
   border: 1px solid var(--border-subtle);
   background: var(--surface-input);
   color: var(--text-primary);
-  font-family: monospace;
+  font-family: var(--font-geist-mono), monospace;
   font-size: 0.78rem;
 }

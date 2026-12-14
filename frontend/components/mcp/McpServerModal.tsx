@@ -4,24 +4,26 @@ import { useState } from "react";
 import { CloseIcon } from "@/components/icons/ChatIcons";
 import { McpAuthFields } from "@/components/mcp/McpAuthFields";
 import { buildMcpCredentialsPayload, DEFAULT_AUTH_STATE, type AuthFormState } from "@/components/mcp/mcpFormUtils";
+import type { McpPluginPreset } from "@/components/plugins/pluginCatalogData";
 import type { AuthDiscoveryResult, CreateMcpServerPayload, McpAuthType, McpServerItem, McpTransport } from "@/types/mcp.types";
 import styles from "./McpServerModal.module.scss";
 
 export interface McpServerModalProps {
-  open: boolean; editing: McpServerItem | null; busy: boolean; error: string | null; discovery: AuthDiscoveryResult | null;
+  open: boolean; editing: McpServerItem | null; preset?: McpPluginPreset | null; busy: boolean; error: string | null; discovery: AuthDiscoveryResult | null;
   onClose: () => void; onDiscover: (url: string) => Promise<AuthDiscoveryResult | null>; onSave: (payload: CreateMcpServerPayload, editId?: string) => Promise<void>;
 }
 
 /** Modal for adding/editing universal MCP servers with auto auth discovery and OAuth 2.1. */
-export function McpServerModal({ open, editing, busy, error, discovery, onClose, onDiscover, onSave }: McpServerModalProps) {
-  const [name, setName] = useState(editing?.name ?? "");
-  const [description, setDescription] = useState(editing?.description ?? "");
-  const [serverUrl, setServerUrl] = useState(editing?.serverUrl ?? "");
-  const [transportType, setTransport] = useState<McpTransport>(editing?.transportType ?? "streamable_http");
-  const [authType, setAuthType] = useState<McpAuthType>(editing?.authType ?? "none");
-  const [authState, setAuthState] = useState<AuthFormState>(DEFAULT_AUTH_STATE);
+export function McpServerModal({ open, editing, preset = null, busy, error, discovery, onClose, onDiscover, onSave }: McpServerModalProps) {
+  const [name, setName] = useState(editing?.name ?? preset?.name ?? "");
+  const [description, setDescription] = useState(editing?.description ?? preset?.description ?? "");
+  const [serverUrl, setServerUrl] = useState(editing?.serverUrl ?? preset?.serverUrl ?? "");
+  const [transportType, setTransport] = useState<McpTransport>(editing?.transportType ?? preset?.transportType ?? "streamable_http");
+  const [authType, setAuthType] = useState<McpAuthType>(editing?.authType ?? preset?.authType ?? "none");
+  const [authState, setAuthState] = useState<AuthFormState>(() =>
+    preset?.demoToken ? { ...DEFAULT_AUTH_STATE, apiKey: preset.demoToken } : DEFAULT_AUTH_STATE
+  );
   const [localErr, setLocalErr] = useState<string | null>(null);
-
   if (!open) return null;
 
   const runDiscover = async () => {
@@ -32,17 +34,13 @@ export function McpServerModal({ open, editing, busy, error, discovery, onClose,
 
   const loadSampleVideo = () => {
     const base = typeof window !== "undefined" && window.location.hostname === "localhost" ? "http://127.0.0.1:4000" : "https://project-mcp-fastify-50048929163.development.catalystappsail.in";
-    setName("Video Sharing Platform MCP");
-    setDescription("Sample video catalog, tagging, and metadata MCP");
-    setServerUrl(`${base}/api/mcp/demo/video`);
-    setTransport("streamable_http");
-    setAuthType("api_key");
+    setName("Video Sharing Platform MCP"); setDescription("Sample video catalog, tagging, and metadata MCP");
+    setServerUrl(`${base}/api/mcp/demo/video`); setTransport("streamable_http"); setAuthType("api_key");
     setAuthState((prev) => ({ ...prev, headerName: "Authorization", headerPrefix: "Bearer", apiKey: "demo-video-token" }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalErr(null);
+    e.preventDefault(); setLocalErr(null);
     try {
       const credentials = buildMcpCredentialsPayload(authType, authState);
       void onSave({ name, description: description || undefined, serverUrl, transportType, authType, credentials, autoConnect: true }, editing?.id);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDownIcon } from "@/components/icons/NavIcons";
 import type { ModelDescriptor } from "@/types/chat.types";
 import styles from "./ModelSwitcher.module.scss";
 
@@ -19,51 +20,58 @@ const FALLBACK_MODELS: ModelDescriptor[] = [
   { id: "Qwen3.5-9B", label: "Qwen 3.5 9B", provider: "krutrim", description: "Qwen" },
 ];
 
-/** Runtime AI model switcher supporting Krutrim presets and custom model IDs. */
+/** Top-bar AI model dropdown popover supporting Krutrim presets and custom IDs. */
 export function ModelSwitcher({ provider, model, models, configured, onSelect }: ModelSwitcherProps) {
+  const [open, setOpen] = useState(false);
   const [customModel, setCustomModel] = useState("");
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const options = models.length > 0 ? models : FALLBACK_MODELS;
-  const hasActive = options.some((item) => item.id === model);
+  const activeOption = options.find((item) => item.id === model);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [open]);
 
   const handleApplyCustom = () => {
     const trimmed = customModel.trim();
     if (!trimmed) return;
     void onSelect(provider || "krutrim", trimmed);
     setCustomModel("");
+    setOpen(false);
   };
 
   return (
-    <div className={styles.card}>
-      <span className={styles.label}>AI Model ({provider})</span>
-      <select
-        className={styles.select}
-        value={model}
-        aria-label="Select AI model"
-        onChange={(e) => void onSelect(provider || "krutrim", e.target.value)}
-      >
-        {!hasActive && <option value={model}>Custom ({model})</option>}
-        {options.map((item) => (
-          <option key={`${item.provider}:${item.id}`} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-      <div className={styles.customRow}>
-        <input
-          className={styles.input}
-          type="text"
-          value={customModel}
-          placeholder="Custom model ID..."
-          onChange={(e) => setCustomModel(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleApplyCustom()}
-        />
-        <button type="button" className={styles.applyBtn} onClick={handleApplyCustom}>
-          Use
-        </button>
-      </div>
-      <span className={styles.badge}>
-        {configured ? "Krutrim API ready" : "Set KRUTRIM_API_KEY on FastAPI"}
-      </span>
+    <div ref={rootRef} className={styles.wrapper}>
+      <button type="button" className={styles.trigger} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <span className={styles.modelName}>{activeOption?.label ?? model}</span>
+        <ChevronDownIcon size={15} />
+      </button>
+      {open && (
+        <div className={styles.menu} role="menu" aria-label="Select AI model">
+          <div className={styles.menuHeader}>
+            <span>{provider || "krutrim"} models</span>
+            <span className={`${styles.statusDot} ${configured ? styles.statusReady : ""}`} title={configured ? "API ready" : "KRUTRIM_API_KEY missing"} />
+          </div>
+          {options.map((item) => (
+            <button key={`${item.provider}:${item.id}`} type="button" className={`${styles.optionBtn} ${item.id === model ? styles.optionActive : ""}`} onClick={() => { void onSelect(item.provider, item.id); setOpen(false); }}>
+              <span className={styles.optionMeta}>
+                <span className={styles.optionTitle}>{item.label}</span>
+                <span className={styles.optionDesc}>{item.description}</span>
+              </span>
+              {item.id === model && <span className={styles.activeMark}>Active</span>}
+            </button>
+          ))}
+          <div className={styles.customRow}>
+            <input className={styles.input} value={customModel} placeholder="Custom model ID..." onChange={(e) => setCustomModel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleApplyCustom()} />
+            <button type="button" className={styles.applyBtn} onClick={handleApplyCustom}>Use</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

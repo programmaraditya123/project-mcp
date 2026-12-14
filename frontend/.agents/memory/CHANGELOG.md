@@ -1,31 +1,24 @@
 # Changelog — `frontend`
 
-## [0.5.0] - 2026-12-14
-### Added
-- Upgraded MCP UI (`McpServersDrawer`, `McpServerDetails`, `McpServerModal`, `McpAuthFields`, `mcpFormUtils`, `useMcpServers`, `mcpService`) into a ChatGPT Settings -> Apps style dashboard supporting auto-detection (`POST /mcp/auth/discover`), OAuth 2.1 Connect/Reconnect redirects, API Key, Bearer JWT, Backend-Signed JWT, Basic Auth, Custom Headers, Public connections, per-tool enable/disable toggles, JSON input schema inspection, and test execution.
-- Added `serverName` attribution to `ToolCallCard` and enabled MCP tool count badge to `ChatComposer`, plus `/api/mcp/:path*` proxy rewrite in `next.config.ts`.
+## [0.7.0] - 2026-12-14
+### Added / Changed
+- Connected separate Cassandra/Astra conversation history endpoints via `services/conversationService.ts` (`GET/PATCH/DELETE /chat/conversations`), decoupled completely from audit logs.
+- Updated `stores/chatStore.ts` (unique per-chat `conversationId`, conversation list state) and `hooks/useChat.ts` (`selectConversation`, `togglePinConversation`, `deleteConversation`, `refreshConversations`).
+- Updated `lib/conversationList.ts` and `SidebarChats.tsx` to group chats by date and time (`Pinned`, `Recent · Today`, `Yesterday`, `Previous 7 Days`, `Previous Chats`) with clock/date labels and persisted pin/delete buttons, and wired `lib/libraryItems.ts` + `LibraryWorkspace.tsx` to `conversations`.
+- Expanded `tests/ui/uiThemeAndChats.test.ts` to cover date/time grouping and Library filtering.
 
-## [0.4.0] - 2026-12-14
-### Added
-- Built authenticated remote MCP server management UI (`McpServersDrawer`, `McpServerModal`, `WorkspaceSidebar`, `useMcpServers`, `mcpService`, `mcp.types.ts`) supporting Streamable HTTP / SSE transports, Bearer / API-key auth, tool discovery, and a 1-click Sample Video Sharing MCP loader.
-- Added `tests/mcp/mcpService.test.ts`.
+## [0.6.2] - 2026-12-14
+### Added / Removed
+- Removed `Activity logs` sidebar item, header button, and `ActivityLogDrawer` UI components.
+- Added dedicated `/library` route (`app/library/page.tsx`, `LibraryWorkspace.tsx`, `LibraryView.tsx`, `lib/libraryItems.ts`, `LibraryIcons.tsx`) matching the ChatGPT Library grid/list layout with `Suggested`, `Favorites`, `Folders`, `Images`, and `All` tabs.
+- Added collapsed icon-only sidebar rail (`CollapsedSidebarRail.tsx`) when the sidebar is collapsed on desktop across `/`, `/library`, and `/plugins`.
 
-## [0.3.0] - 2026-12-14
-### Added
-- Built interactive Gemini/Claude-style Krutrim AI chat workspace (`ChatMessageList`, `ChatComposer`, `ModelSwitcher`, `ToolCallCard`, `ActivityLogDrawer`) with `react-markdown` + `remark-gfm`, SSE streaming (`lib/sseParser.ts`, `services/chatService.ts`, `hooks/useChat.ts`, `stores/chatStore.ts`), runtime model switching, and per-user Cassandra audit log inspection.
-- Added `tests/chat/chatStore.test.ts` covering Zustand chat state and chunked SSE decoding.
+## [0.6.1] - 2026-12-14
+### Added / Changed
+- Added dedicated `/plugins` route (`app/plugins/page.tsx`, `PluginsWorkspace.tsx`, `PluginsCatalogView.tsx`, `PluginCatalogGrid.tsx`, `pluginCatalogData.ts`, `PluginBrandIcons.tsx`) sharing the exact `WorkspaceSidebar` and rendering the ChatGPT-style 2-column `Plugins` / `Skills` directory.
+- Updated `WorkspaceSidebar` (`activeRoute`) and `WorkspaceShell` so clicking `Plugins` navigates to `/plugins` instead of opening a modal, and extended `McpServerModal` + `WorkspaceDrawers` to prefill connector presets.
 
-## [0.2.1] - 2026-12-13
-### Fixed
-- Added Next.js same-origin `/api/v1/:path*` rewrite in `next.config.ts` and browser relative `/api/v1` base URL in `services/apiClient.ts` so browser requests bypass Zoho Catalyst AppSail's `ZGS` gateway `OPTIONS` preflight CORS strip.
-- Added `Cross-Origin-Opener-Policy: same-origin-allow-popups` response header in `next.config.ts` so Google Identity Services `window.postMessage` is permitted.
-- Added `tests/auth/apiClient.test.ts` covering same-origin base URL, rewrite target, and COOP headers.
-
-## [0.2.0] - 2026-12-13
-### Added
-- Built Google-only OAuth UI (`AuthCard`, `GoogleSignInButton`, `UsernameSetupModal`, `WorkspaceShell`) using `.module.scss` and custom SVG icons (`BrandIcons`, `StatusIcons`).
-- Integrated `fastify-backend` auth APIs via Zustand (`authStore`), `apiClient` (auto refresh on `401`), `authService`, `useAuth`, and debounced `useUsernameCheck`.
-
-## [0.1.0] - 2026-12-13
-### Added
-- Updated `frontend/AGENTS.md` and populated `.agents/` configuration.
+## [0.6.0] - 2026-12-14
+### Added / Changed
+- Built full Light & Dark mode (`stores/uiStore.ts`, `components/theme/ThemeProvider.tsx`, `ThemeToggle.tsx`, `[data-theme="light" | "dark"]` variables in `app/globals.scss`) covering Login and Workspace screens.
+- Refined Homepage/Chatpage into a ChatGPT-inspired workspace (`WorkspaceSidebar`, `SidebarChats`, `WorkspaceHeader`, `ModelSwitcher` popover, centered `"Where should we begin?"` empty stage with floating pill `ChatComposer`).

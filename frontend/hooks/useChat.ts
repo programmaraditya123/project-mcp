@@ -1,44 +1,52 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import {
-  fetchModelCatalog,
-  fetchToolsCatalog,
-  fetchUserChatLogs,
-  selectActiveModel,
-  streamChatTurn,
-} from "@/services/chatService";
+import { fetchModelCatalog, fetchToolsCatalog, selectActiveModel, streamChatTurn } from "@/services/chatService";
+import { deleteConversationRecord, fetchConversationDetail, fetchConversations, updateConversationMeta } from "@/services/conversationService";
 import { useChatStore } from "@/stores/chatStore";
 import type { SseFrame, ToolExecutionTrace } from "@/types/chat.types";
 
-/** Orchestrate Krutrim chat streaming, model switching, MCP tool cards, and Cassandra logs. */
+/** Orchestrate Krutrim streaming, model switching, and separate Cassandra conversation history. */
 export function useChat() {
   const store = useChatStore();
   const abortRef = useRef<AbortController | null>(null);
 
+  const refreshConversations = useCallback(async () => {
+    const payload = await fetchConversations(50);
+    store.setConversations(payload.storage_backend, payload.conversations);
+  }, [store]);
+
   useEffect(() => {
-    void Promise.all([fetchModelCatalog(), fetchToolsCatalog(), fetchUserChatLogs(25)])
-      .then(([catalog, tools, logsPayload]) => {
-        store.setCatalog(catalog);
-        store.setTools(tools);
-        store.setLogs(logsPayload.storage_backend, logsPayload.logs);
-      })
-      .catch(() => undefined);
+    void Promise.all([fetchModelCatalog(), fetchToolsCatalog(), fetchConversations(50)])
+      .then(([catalog, tools, convs]) => {
+        store.setCatalog(catalog); store.setTools(tools); store.setConversations(convs.storage_backend, convs.conversations);
+      }).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const refreshLogs = useCallback(async () => {
-    const logsPayload = await fetchUserChatLogs(25);
-    store.setLogs(logsPayload.storage_backend, logsPayload.logs);
-  }, [store]);
-
   const switchModel = useCallback(async (provider: string, model: string) => {
     store.setSelection(provider, model);
+    try { store.setCatalog(await selectActiveModel(provider, model)); }
+    catch (err) { store.setError(err instanceof Error ? err.message : "Failed to switch AI model"); }
+  }, [store]);
+
+  const selectConversation = useCallback(async (conversationId: string) => {
     try {
-      store.setCatalog(await selectActiveModel(provider, model));
-    } catch (err) {
-      store.setError(err instanceof Error ? err.message : "Failed to switch AI model");
-    }
+      const d = await fetchConversationDetail(conversationId);
+      store.loadConversation(d.conversation.conversation_id, d.messages.map((m) => ({
+        id: m.message_id, role: m.role, content: m.content, provider: m.provider ?? undefined, model: m.model ?? undefined, toolTraces: m.tool_traces,
+      })));
+    } catch (err) { store.setError(err instanceof Error ? err.message : "Failed to load conversation"); }
+  }, [store]);
+
+  const togglePinConversation = useCallback(async (conversationId: string, pinned: boolean) => {
+    try { store.upsertConversation((await updateConversationMeta(conversationId, { pinned })).conversation); }
+    catch (err) { store.setError(err instanceof Error ? err.message : "Failed to update conversation"); }
+  }, [store]);
+
+  const deleteConversation = useCallback(async (conversationId: string) => {
+    try { await deleteConversationRecord(conversationId); store.removeConversation(conversationId); }
+    catch (err) { store.setError(err instanceof Error ? err.message : "Failed to delete conversation"); }
   }, [store]);
 
   const sendMessage = useCallback(async (rawText: string) => {
@@ -59,14 +67,12 @@ export function useChat() {
     try {
       await streamChatTurn({ conversationId: store.conversationId, provider: store.selectedProvider, model: store.selectedModel, messages: history, enableTools: store.enableTools }, onEvent, controller.signal);
       store.finishTurn(assistantId, store.selectedProvider, store.selectedModel);
-      void refreshLogs().catch(() => undefined);
+      void refreshConversations().catch(() => undefined);
     } catch (err) {
       if (!controller.signal.aborted) store.setError(err instanceof Error ? err.message : "Streaming failed");
       store.finishTurn(assistantId, store.selectedProvider, store.selectedModel);
-    } finally {
-      abortRef.current = null;
-    }
-  }, [store, refreshLogs]);
+    } finally { abortRef.current = null; }
+  }, [store, refreshConversations]);
 
-  return { ...store, sendMessage, switchModel, refreshLogs, stopStreaming: () => abortRef.current?.abort() };
+  return { ...store, sendMessage, switchModel, selectConversation, togglePinConversation, deleteConversation, refreshConversations, stopStreaming: () => abortRef.current?.abort() };
 }

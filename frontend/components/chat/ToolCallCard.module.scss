@@ -20,7 +20,7 @@
   align-items: center;
   gap: 0.45rem;
   font-weight: 600;
-  color: #93c5fd;
+  color: var(--accent-text);
 }
 
 .meta {
@@ -31,15 +31,15 @@
 }
 
 .ok {
-  color: #34d399;
+  color: var(--success-text);
 }
 
 .error {
-  color: #f87171;
+  color: var(--error-text);
 }
 
 .running {
-  color: #fbbf24;
+  color: var(--warning-text);
 }
 
 .details {
@@ -59,7 +59,8 @@
 .pre {
   padding: 0.55rem;
   border-radius: 8px;
-  background: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-code);
   color: var(--text-primary);
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.76rem;

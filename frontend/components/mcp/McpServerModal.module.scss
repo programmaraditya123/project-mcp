@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(5, 8, 15, 0.72);
+  background: var(--overlay-bg);
 }
 
 .modal {
@@ -16,6 +16,7 @@
   border-radius: 18px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-card);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -31,10 +32,11 @@
 .detectBtn {
   padding: 0.6rem 0.85rem;
   border-radius: 10px;
-  border: 1px solid rgba(96, 165, 250, 0.45);
-  background: rgba(96, 165, 250, 0.14);
-  color: #93c5fd;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: 0.82rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -65,9 +67,9 @@
   align-self: flex-start;
   padding: 0.42rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid rgba(96, 165, 250, 0.45);
-  background: rgba(96, 165, 250, 0.12);
-  color: #93c5fd;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: 0.78rem;
   cursor: pointer;
 }
@@ -99,8 +101,9 @@
 .error {
   padding: 0.55rem 0.75rem;
   border-radius: 8px;
-  background: rgba(248, 113, 113, 0.14);
-  color: #fecaca;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
   font-size: 0.8rem;
 }
 
@@ -126,8 +129,8 @@
 }
 
 .saveBtn {
-  background: #60a5fa;
-  color: #0b101b;
+  background: var(--accent-primary);
+  color: var(--accent-on);
   border: none;
   font-weight: 600;
 

@@ -1,5 +1,10 @@
 # Changelog — `fastify-backend`
 
+## [0.5.1] - 2026-12-14
+### Added
+- Added authenticated conversation history proxy routes (`modules/chat/conversation.{schema,service,controller}.ts`, `chat.routes.ts`) for `GET /chat/conversations`, `GET /chat/conversations/:conversationId`, `PATCH /chat/conversations/:conversationId`, and `DELETE /chat/conversations/:conversationId` backed by separate Astra DB / Cassandra conversation storage on `fastapi-microservice`.
+- Added `tests/chat/conversations.routes.test.ts` (17/17 `vitest` passing).
+
 ## [0.5.0] - 2026-12-14
 ### Added
 - Built production Universal MCP Server Integration & Authentication System:

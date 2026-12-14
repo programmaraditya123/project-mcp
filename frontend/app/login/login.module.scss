@@ -1,15 +1,43 @@
 .container {
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 2rem 1.25rem;
+  grid-template-rows: auto 1fr;
+  padding: 1.25rem 1.75rem 2.5rem;
   background:
-    radial-gradient(circle at 20% 15%, rgba(96, 165, 250, 0.14), transparent 42%),
-    radial-gradient(circle at 80% 85%, rgba(167, 139, 250, 0.12), transparent 45%),
+    radial-gradient(circle at 18% 12%, var(--glow-a), transparent 44%),
+    radial-gradient(circle at 82% 86%, var(--glow-b), transparent 46%),
     var(--surface-bg);
 }
 
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.centerStage {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 0;
+}
+
 .loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
   font-size: 0.92rem;
   color: var(--text-secondary);
 }
