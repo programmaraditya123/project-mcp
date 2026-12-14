@@ -1,5 +1,10 @@
 # Changelog — `fastapi-microservice`
 
+## [0.3.2] - 2026-12-14
+### Added
+- Updated `app/schemas/mcp.py`, `app/mcp/external_runner.py`, and `app/services/chat_service.py` to frame external MCP descriptions and tool results as untrusted external data, propagate structured MCP/auth errors, and emit `serverName` metadata in `tool_call` SSE events.
+- Expanded `tests/test_external_mcp.py` (`python -m pytest`: 7/7 passing).
+
 ## [0.3.1] - 2026-12-14
 ### Added
 - Added user-authenticated external MCP tool forwarding (`app/schemas/mcp.py`, `app/mcp/external_runner.py`, `app/services/chat_service.py`) calling back `fastify-backend` `/api/v1/mcp/internal/execute` and recording external MCP tool traces in Astra DB / Cassandra `user_chat_logs`.

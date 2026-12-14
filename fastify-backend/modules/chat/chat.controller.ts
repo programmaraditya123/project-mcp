@@ -2,7 +2,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AppEnv } from "../../config/env.js";
-import type { McpService } from "../mcp/mcp.controller.js";
+import type { McpService } from "../mcp/mcp.service.js";
 import { chatStreamSchema, logsQuerySchema, modelSelectSchema, parseChatPayload } from "./chat.schema.js";
 import type { createChatService } from "./chat.service.js";
 

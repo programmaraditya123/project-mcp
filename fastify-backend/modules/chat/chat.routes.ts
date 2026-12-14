@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
 import type { AppEnv } from "../../config/env.js";
-import type { McpService } from "../mcp/mcp.controller.js";
+import type { McpService } from "../mcp/mcp.service.js";
 import { createChatController } from "./chat.controller.js";
 import { createChatService, type FetchLike } from "./chat.service.js";
 

@@ -17,7 +17,11 @@ function resolveBackendApiBase(): string {
 const nextConfig: NextConfig = {
   async rewrites() {
     const backend = resolveBackendApiBase();
-    return [{ source: "/api/v1/:path*", destination: `${backend}/:path*` }];
+    const originRoot = backend.replace(/\/api\/v1$/, "");
+    return [
+      { source: "/api/v1/:path*", destination: `${backend}/:path*` },
+      { source: "/api/mcp/:path*", destination: `${originRoot}/api/mcp/:path*` },
+    ];
   },
   async headers() {
     return [

@@ -1,65 +1,65 @@
 export type McpTransport = "streamable_http" | "sse";
-export type McpAuthType = "none" | "bearer" | "api_key" | "custom_headers";
+export type McpAuthType = "none" | "oauth2_1" | "api_key" | "jwt_bearer" | "jwt_sign" | "basic" | "custom_headers";
+export type McpConnectionStatus = "DISCONNECTED" | "CONNECTING" | "AUTHENTICATION" | "INITIALIZING" | "DISCOVERING_TOOLS" | "CONNECTED" | "TOOLS_AVAILABLE" | "AUTHENTICATION_FAILED" | "TOKEN_EXPIRED" | "REAUTHORIZATION_REQUIRED" | "CONNECTION_FAILED" | "SERVER_UNAVAILABLE" | "INITIALIZATION_FAILED" | "TOOL_DISCOVERY_FAILED";
 
-export interface McpAuthConfig {
-  bearerToken?: string;
-  apiKeyHeader?: string;
-  apiKeyValue?: string;
-  customHeaders?: Record<string, string>;
+export interface JwtSigningConfig {
+  algorithm: "HS256" | "RS256" | "ES256";
+  secretOrPrivateKey: string;
+  issuer: string;
+  subject: string;
+  audience: string;
+  expiresInSeconds: number;
+  keyId?: string;
+  additionalClaims?: Record<string, unknown>;
 }
 
-export interface DiscoveredMcpTool {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
+export interface McpAuthCredentials {
+  headerName?: string;
+  headerPrefix?: string;
+  apiKey?: string;
+  extraHeaders?: Record<string, string>;
+  jwtToken?: string;
+  jwtSign?: JwtSigningConfig;
+  username?: string;
+  password?: string;
+  customHeaders?: Record<string, string>;
+  oauthClientId?: string;
+  oauthClientSecret?: string;
+  oauthScope?: string;
 }
 
 export interface McpServerRecord {
   id: string;
   user_id: string;
   name: string;
+  description: string | null;
   server_url: string;
-  transport: McpTransport;
+  transport_type: McpTransport;
   auth_type: McpAuthType;
-  encrypted_auth: string | null;
-  enabled: boolean;
-  discovered_tools: DiscoveredMcpTool[];
-  last_tested_at: string | null;
+  connection_status: McpConnectionStatus;
+  server_info: Record<string, unknown> | null;
+  protocol_version: string | null;
+  last_connected_at: string | null;
   last_error: string | null;
   created_at: string;
   updated_at: string;
 }
 
+export interface McpToolRecord {
+  id: string; connection_id: string; tool_name: string; tool_title: string | null;
+  description: string; input_schema: Record<string, unknown>;
+  annotations: Record<string, unknown> | null; is_enabled: boolean;
+}
+
 export interface PublicMcpServer {
-  id: string;
-  name: string;
-  serverUrl: string;
-  transport: McpTransport;
-  authType: McpAuthType;
-  hasAuth: boolean;
-  authSummary: string;
-  enabled: boolean;
-  discoveredTools: DiscoveredMcpTool[];
-  lastTestedAt: string | null;
-  lastError: string | null;
-  createdAt: string;
+  id: string; name: string; description: string | null; serverUrl: string;
+  transportType: McpTransport; authType: McpAuthType; connectionStatus: McpConnectionStatus;
+  hasCredentials: boolean; authSummary: string; serverInfo: Record<string, unknown> | null;
+  protocolVersion: string | null; toolCount: number;
+  lastConnectedAt: string | null; lastError: string | null; createdAt: string;
 }
 
 export interface ExternalToolForLlm {
-  qualified_name: string;
-  server_id: string;
-  server_name: string;
-  tool_name: string;
-  description: string;
-  input_schema: Record<string, unknown>;
-}
-
-/** Build safe public representation omitting encrypted credentials. */
-export function toPublicMcpServer(row: McpServerRecord, authSummary: string): PublicMcpServer {
-  return {
-    id: row.id, name: row.name, serverUrl: row.server_url, transport: row.transport,
-    authType: row.auth_type, hasAuth: Boolean(row.encrypted_auth), authSummary,
-    enabled: row.enabled, discoveredTools: row.discovered_tools ?? [],
-    lastTestedAt: row.last_tested_at, lastError: row.last_error, createdAt: row.created_at,
-  };
+  qualified_name: string; server_id: string; server_name: string;
+  tool_name: string; description: string; input_schema: Record<string, unknown>;
 }

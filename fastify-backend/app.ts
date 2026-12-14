@@ -43,16 +43,18 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     return { status: neonOk && redisOk ? "ok" : "degraded", neon: neonOk ? "ok" : "error", redis: redisOk ? "ok" : "error", bloomMode: app.bloomMode };
   });
 
-  const mcpService = createMcpService(app.db, opts.env);
-  await app.register(authRoutes, { prefix: "/api/v1/auth", env: opts.env, googleVerifier: opts.googleVerifier });
-  await app.register(mcpRoutes, { prefix: "/api/v1/mcp", env: opts.env, mcpService });
-  await app.register(chatRoutes, { prefix: "/api/v1/chat", env: opts.env, mcpService });
-
-  app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, _req, reply) => {
+  app.setErrorHandler((err: Error & { statusCode?: number; code?: string; expose?: boolean }, _req, reply) => {
     const statusCode = err.statusCode ?? 500;
-    const message = statusCode >= 500 ? "Internal server error" : err.message;
+    const message = statusCode >= 500 && !err.expose ? "Internal server error" : err.message;
     reply.code(statusCode).send({ error: err.code ?? "ERROR", message });
   });
+
+  const mcpService = createMcpService(app.db, opts.env, app.log);
+  app.addHook("onClose", async () => { mcpService.closePool(); });
+  await app.register(authRoutes, { prefix: "/api/v1/auth", env: opts.env, googleVerifier: opts.googleVerifier });
+  await app.register(mcpRoutes, { prefix: "/api/v1/mcp", env: opts.env, mcpService });
+  await app.register(mcpRoutes, { prefix: "/api/mcp", env: opts.env, mcpService });
+  await app.register(chatRoutes, { prefix: "/api/v1/chat", env: opts.env, mcpService });
 
   return app;
 }

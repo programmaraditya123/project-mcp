@@ -25,7 +25,7 @@ export interface LogDeliveryResult {
   error?: string;
 }
 
-const SENSITIVE_KEYS = ["password", "token", "secret", "credential", "cookie", "authorization"];
+const SENSITIVE_KEYS = ["password", "token", "secret", "credential", "cookie", "authorization", "apikey", "api_key", "private"];
 
 /** Strip sensitive keys from metadata before forwarding to Cassandra logger. */
 export function sanitizeLogMetadata(

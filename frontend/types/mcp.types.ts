@@ -1,56 +1,80 @@
 export type McpTransport = "streamable_http" | "sse";
-export type McpAuthType = "none" | "bearer" | "api_key" | "custom_headers";
+export type McpAuthType = "none" | "oauth2_1" | "api_key" | "jwt_bearer" | "jwt_sign" | "basic" | "custom_headers";
+export type McpConnectionStatus = "DISCONNECTED" | "CONNECTING" | "AUTHENTICATION" | "INITIALIZING" | "DISCOVERING_TOOLS" | "CONNECTED" | "TOOLS_AVAILABLE" | "AUTHENTICATION_FAILED" | "TOKEN_EXPIRED" | "REAUTHORIZATION_REQUIRED" | "CONNECTION_FAILED" | "SERVER_UNAVAILABLE" | "INITIALIZATION_FAILED" | "TOOL_DISCOVERY_FAILED";
+
+export interface JwtSigningInput {
+  algorithm: "HS256" | "RS256" | "ES256";
+  secretOrPrivateKey: string;
+  issuer: string;
+  subject: string;
+  audience: string;
+  expiresInSeconds: number;
+  keyId?: string;
+}
 
 export interface McpAuthInput {
-  bearerToken?: string;
-  apiKeyHeader?: string;
-  apiKeyValue?: string;
+  headerName?: string;
+  headerPrefix?: string;
+  apiKey?: string;
+  extraHeaders?: Record<string, string>;
+  jwtToken?: string;
+  jwtSign?: JwtSigningInput;
+  username?: string;
+  password?: string;
   customHeaders?: Record<string, string>;
+  oauthClientId?: string;
+  oauthClientSecret?: string;
+  oauthScope?: string;
 }
 
 export interface DiscoveredMcpTool {
-  name: string;
+  id: string;
+  connection_id: string;
+  tool_name: string;
+  tool_title: string | null;
   description: string;
-  inputSchema: Record<string, unknown>;
+  input_schema: Record<string, unknown>;
+  is_enabled: boolean;
 }
 
 export interface McpServerItem {
   id: string;
   name: string;
+  description: string | null;
   serverUrl: string;
-  transport: McpTransport;
+  transportType: McpTransport;
   authType: McpAuthType;
-  hasAuth: boolean;
+  connectionStatus: McpConnectionStatus;
+  hasCredentials: boolean;
   authSummary: string;
-  enabled: boolean;
-  discoveredTools: DiscoveredMcpTool[];
-  lastTestedAt: string | null;
+  serverInfo: Record<string, unknown> | null;
+  protocolVersion: string | null;
+  toolCount: number;
+  lastConnectedAt: string | null;
   lastError: string | null;
   createdAt: string;
 }
 
-export interface CreateMcpServerPayload {
-  name: string;
-  serverUrl: string;
-  transport: McpTransport;
-  authType: McpAuthType;
-  auth?: McpAuthInput;
-  enabled?: boolean;
+export interface McpServerDetailsPayload {
+  server: McpServerItem;
+  tools: DiscoveredMcpTool[];
 }
 
-export interface UpdateMcpServerPayload {
-  name?: string;
-  serverUrl?: string;
-  transport?: McpTransport;
-  authType?: McpAuthType;
-  auth?: McpAuthInput;
-  enabled?: boolean;
+export interface AuthDiscoveryResult {
+  serverUrl: string;
+  authRequired: boolean;
+  statusCode: number;
+  challengeType: string | null;
+  suggestedAuthTypes: McpAuthType[];
+  oauth?: { authorizationEndpoint?: string; tokenEndpoint?: string; registrationEndpoint?: string; scopesSupported?: string[]; supportsDcr: boolean };
+  message: string;
+}
+
+export interface CreateMcpServerPayload {
+  name: string; description?: string; serverUrl: string; transportType: McpTransport;
+  authType: McpAuthType; credentials?: McpAuthInput; autoConnect?: boolean;
 }
 
 export interface ExecuteMcpToolResponse {
-  serverName: string;
-  toolName: string;
-  latencyMs: number;
-  howItWorks: string;
-  result: unknown;
+  server: string; tool: string; resultText: string; isError: boolean; content: unknown[]; structuredContent?: Record<string, unknown>;
 }

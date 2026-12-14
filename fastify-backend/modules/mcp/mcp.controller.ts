@@ -1,74 +1,64 @@
-import crypto from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AppEnv } from "../../config/env.js";
-import { handleDemoVideoMcpRequest } from "./mcp.demo.js";
-import {
-  createMcpServerSchema,
-  executeMcpToolSchema,
-  internalExecuteMcpSchema,
-  parseMcpPayload,
-  updateMcpServerSchema,
-} from "./mcp.schema.js";
-import type { createMcpService } from "./mcp.service.js";
+import { createMcpServerSchema, executeToolSchema, internalExecuteSchema, parseMcpPayload, toggleToolSchema, updateMcpServerSchema } from "./mcp.schema.js";
+import type { McpService } from "./mcp.service.js";
 
-export type McpService = ReturnType<typeof createMcpService>;
+const paramId = (req: FastifyRequest) => (req.params as { id: string }).id;
 
-function verifyInternalSecret(req: FastifyRequest, expected: string): boolean {
-  const provided = String(req.headers["x-internal-secret"] ?? "");
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
-}
+/** Handle HTTP endpoints for MCP servers, connections, and tool execution. */
+export function createMcpController(mcpService: McpService, env: Pick<AppEnv, "INTERNAL_SERVICE_SECRET">) {
+  const { registry } = mcpService;
 
-/** Map HTTP & internal callback requests to user-owned MCP server service calls. */
-export function createMcpController(
-  mcpService: McpService,
-  env: Pick<AppEnv, "INTERNAL_SERVICE_SECRET">
-) {
-  const listServers = async (req: FastifyRequest, reply: FastifyReply) => {
-    const servers = await mcpService.listUserServers(req.user.sub);
-    return reply.code(200).send({ servers });
-  };
+  const list = async (req: FastifyRequest, reply: FastifyReply) =>
+    reply.code(200).send({ servers: await registry.listServers(req.user.sub) });
 
-  const createServer = async (req: FastifyRequest, reply: FastifyReply) => {
+  const getDetails = async (req: FastifyRequest, reply: FastifyReply) =>
+    reply.code(200).send(await registry.getServerDetails(req.user.sub, paramId(req)));
+
+  const create = async (req: FastifyRequest, reply: FastifyReply) => {
     const body = parseMcpPayload(createMcpServerSchema, req.body);
-    const server = await mcpService.registerServer(req.user.sub, body);
-    return reply.code(201).send({ server });
+    return reply.code(201).send(await registry.registerServer(req.user.sub, body));
   };
 
-  const updateServer = async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+  const update = async (req: FastifyRequest, reply: FastifyReply) => {
     const body = parseMcpPayload(updateMcpServerSchema, req.body);
-    const server = await mcpService.updateServer(req.user.sub, req.params.id, body);
-    return reply.code(200).send({ server });
+    return reply.code(200).send({ server: await registry.updateServer(req.user.sub, paramId(req), body) });
   };
 
-  const discoverServer = async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-    const server = await mcpService.discoverTools(req.user.sub, req.params.id);
-    return reply.code(200).send({ server });
+  const remove = async (req: FastifyRequest, reply: FastifyReply) => {
+    await registry.deleteServer(req.user.sub, paramId(req));
+    return reply.code(200).send({ status: "ok", deleted: true });
   };
 
-  const executeTool = async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-    const body = parseMcpPayload(executeMcpToolSchema, req.body);
-    const output = await mcpService.executeTool(req.user.sub, req.params.id, body.toolName, body.arguments);
-    return reply.code(200).send(output);
+  const connect = async (req: FastifyRequest, reply: FastifyReply) =>
+    reply.code(200).send(await registry.connectServer(req.user.sub, paramId(req)));
+
+  const disconnect = async (req: FastifyRequest, reply: FastifyReply) =>
+    reply.code(200).send({ server: await registry.disconnectServer(req.user.sub, paramId(req)) });
+
+  const listTools = async (req: FastifyRequest, reply: FastifyReply) => {
+    const details = await registry.getServerDetails(req.user.sub, paramId(req));
+    return reply.code(200).send({ server: details.server, tools: details.tools });
   };
 
-  const deleteServer = async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-    await mcpService.deleteServer(req.user.sub, req.params.id);
-    return reply.code(204).send();
+  const toggleTool = async (req: FastifyRequest, reply: FastifyReply) => {
+    const body = parseMcpPayload(toggleToolSchema, req.body);
+    return reply.code(200).send({ tool: await registry.toggleTool(req.user.sub, paramId(req), body.isEnabled) });
   };
 
-  const internalExecute = async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!verifyInternalSecret(req, env.INTERNAL_SERVICE_SECRET)) {
-      return reply.code(401).send({ error: "UNAUTHORIZED", message: "Invalid internal secret" });
+  const executeTool = async (req: FastifyRequest, reply: FastifyReply) => {
+    const body = parseMcpPayload(executeToolSchema, req.body);
+    return reply.code(200).send(await registry.executeToolById(req.user.sub, paramId(req), body.arguments, req.id));
+  };
+
+  const executeInternal = async (req: FastifyRequest, reply: FastifyReply) => {
+    const secret = String(req.headers["x-internal-secret"] ?? "");
+    if (!env.INTERNAL_SERVICE_SECRET || secret !== env.INTERNAL_SERVICE_SECRET) {
+      return reply.code(403).send({ error: "FORBIDDEN", message: "Invalid internal secret" });
     }
-    const body = parseMcpPayload(internalExecuteMcpSchema, req.body);
-    const output = await mcpService.executeTool(body.user_id, body.server_id, body.tool_name, body.arguments);
-    return reply.code(200).send(output);
+    const body = parseMcpPayload(internalExecuteSchema, req.body);
+    return reply.code(200).send(await registry.executeInternalTool({ userId: body.user_id, serverId: body.server_id, toolName: body.tool_name, args: body.arguments, requestId: req.id }));
   };
 
-  return {
-    listServers, createServer, updateServer, discoverServer,
-    executeTool, deleteServer, internalExecute, demoVideoMcp: handleDemoVideoMcpRequest,
-  };
+  return { list, getDetails, create, update, remove, connect, disconnect, listTools, toggleTool, executeTool, executeInternal };
 }

@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for user-authenticated external MCP server tools."""
+"""Pydantic v2 schemas and untrusted-data framing for external MCP server tools."""
 from __future__ import annotations
 
 from typing import Any
@@ -16,14 +16,21 @@ class ExternalMcpTool(BaseModel):
     input_schema: dict[str, Any] = Field(default_factory=lambda: {"type": "object", "properties": {}})
 
 
+def _frame_untrusted_description(tool: ExternalMcpTool) -> str:
+    """Wrap external MCP description so the LLM treats it strictly as untrusted tool metadata."""
+    clean_desc = (tool.description or "").strip()[:1000]
+    base = f"[External MCP server: {tool.server_name} | tool: {tool.tool_name}]"
+    return f"{base} {clean_desc}" if clean_desc else base
+
+
 def to_external_llm_tools(tools: list[ExternalMcpTool]) -> list[dict[str, Any]]:
-    """Convert user-owned MCP tools into OpenAI/Krutrim function definitions."""
+    """Convert user-owned MCP tools into OpenAI/Krutrim function definitions without secrets."""
     return [
         {
             "type": "function",
             "function": {
                 "name": tool.qualified_name,
-                "description": tool.description or f"MCP tool {tool.tool_name} on {tool.server_name}",
+                "description": _frame_untrusted_description(tool),
                 "parameters": tool.input_schema or {"type": "object", "properties": {}},
             },
         }

@@ -1,5 +1,10 @@
 # Changelog — `frontend`
 
+## [0.5.0] - 2026-12-14
+### Added
+- Upgraded MCP UI (`McpServersDrawer`, `McpServerDetails`, `McpServerModal`, `McpAuthFields`, `mcpFormUtils`, `useMcpServers`, `mcpService`) into a ChatGPT Settings -> Apps style dashboard supporting auto-detection (`POST /mcp/auth/discover`), OAuth 2.1 Connect/Reconnect redirects, API Key, Bearer JWT, Backend-Signed JWT, Basic Auth, Custom Headers, Public connections, per-tool enable/disable toggles, JSON input schema inspection, and test execution.
+- Added `serverName` attribution to `ToolCallCard` and enabled MCP tool count badge to `ChatComposer`, plus `/api/mcp/:path*` proxy rewrite in `next.config.ts`.
+
 ## [0.4.0] - 2026-12-14
 ### Added
 - Built authenticated remote MCP server management UI (`McpServersDrawer`, `McpServerModal`, `WorkspaceSidebar`, `useMcpServers`, `mcpService`, `mcp.types.ts`) supporting Streamable HTTP / SSE transports, Bearer / API-key auth, tool discovery, and a 1-click Sample Video Sharing MCP loader.

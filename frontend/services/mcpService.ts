@@ -1,59 +1,47 @@
 import { apiRequest } from "@/services/apiClient";
 import type {
-  CreateMcpServerPayload,
-  ExecuteMcpToolResponse,
-  McpServerItem,
-  UpdateMcpServerPayload,
+  AuthDiscoveryResult, CreateMcpServerPayload, DiscoveredMcpTool, ExecuteMcpToolResponse,
+  McpAuthInput, McpAuthType, McpServerDetailsPayload, McpServerItem,
 } from "@/types/mcp.types";
 
-/** List all MCP servers registered by the signed-in user. */
-export async function fetchMcpServers(): Promise<McpServerItem[]> {
-  const data = await apiRequest<{ servers: McpServerItem[] }>("/mcp/servers", { method: "GET" });
-  return data.servers;
-}
+export const fetchMcpServers = async (): Promise<McpServerItem[]> =>
+  (await apiRequest<{ servers: McpServerItem[] }>("/mcp/servers")).servers;
 
-/** Register and authenticate a new remote MCP server and discover its tools. */
-export async function createMcpServer(payload: CreateMcpServerPayload): Promise<McpServerItem> {
-  const data = await apiRequest<{ server: McpServerItem }>("/mcp/servers", {
-    method: "POST",
-    body: payload,
-  });
-  return data.server;
-}
+export const fetchMcpServerDetails = (id: string) =>
+  apiRequest<McpServerDetailsPayload>(`/mcp/servers/${id}`);
 
-/** Update MCP server settings, enabled flag, or encrypted credentials. */
-export async function updateMcpServer(
-  id: string,
-  payload: UpdateMcpServerPayload
-): Promise<McpServerItem> {
-  const data = await apiRequest<{ server: McpServerItem }>(`/mcp/servers/${id}`, {
-    method: "PATCH",
-    body: payload,
-  });
-  return data.server;
-}
+export const createMcpServer = (payload: CreateMcpServerPayload) =>
+  apiRequest<McpServerDetailsPayload>("/mcp/servers", { method: "POST", body: payload });
 
-/** Re-connect to an MCP server and refresh its discovered tools. */
-export async function discoverMcpServer(id: string): Promise<McpServerItem> {
-  const data = await apiRequest<{ server: McpServerItem }>(`/mcp/servers/${id}/discover`, {
-    method: "POST",
-  });
-  return data.server;
-}
+export const updateMcpServer = async (id: string, payload: Partial<CreateMcpServerPayload>): Promise<McpServerItem> =>
+  (await apiRequest<{ server: McpServerItem }>(`/mcp/servers/${id}`, { method: "PATCH", body: payload })).server;
 
-/** Execute a specific tool on an authenticated MCP server directly. */
-export async function executeMcpTool(
-  id: string,
-  toolName: string,
-  args: Record<string, unknown>
-): Promise<ExecuteMcpToolResponse> {
-  return apiRequest<ExecuteMcpToolResponse>(`/mcp/servers/${id}/execute`, {
-    method: "POST",
-    body: { toolName, arguments: args },
-  });
-}
+export const deleteMcpServer = (id: string) =>
+  apiRequest<void>(`/mcp/servers/${id}`, { method: "DELETE" });
 
-/** Remove an MCP server configuration. */
-export async function deleteMcpServer(id: string): Promise<void> {
-  await apiRequest<void>(`/mcp/servers/${id}`, { method: "DELETE" });
-}
+export const connectMcpServer = (id: string) =>
+  apiRequest<McpServerDetailsPayload>(`/mcp/servers/${id}/connect`, { method: "POST" });
+
+export const disconnectMcpServer = async (id: string): Promise<McpServerItem> =>
+  (await apiRequest<{ server: McpServerItem }>(`/mcp/servers/${id}/disconnect`, { method: "POST" })).server;
+
+export const refreshMcpTools = (id: string) =>
+  apiRequest<McpServerDetailsPayload>(`/mcp/servers/${id}/tools/refresh`, { method: "POST" });
+
+export const toggleMcpTool = async (toolId: string, isEnabled: boolean): Promise<DiscoveredMcpTool> =>
+  (await apiRequest<{ tool: DiscoveredMcpTool }>(`/mcp/tools/${toolId}`, { method: "PATCH", body: { isEnabled } })).tool;
+
+export const executeMcpToolById = (toolId: string, args: Record<string, unknown>) =>
+  apiRequest<ExecuteMcpToolResponse>(`/mcp/tools/${toolId}/execute`, { method: "POST", body: { arguments: args } });
+
+export const discoverMcpAuth = (serverUrl: string) =>
+  apiRequest<AuthDiscoveryResult>("/mcp/auth/discover", { method: "POST", body: { serverUrl } });
+
+export const startMcpOAuth = (connectionId: string, scope?: string) =>
+  apiRequest<{ alreadyAuthorized: boolean; authorizationUrl: string | null }>("/mcp/auth/oauth/start", { method: "POST", body: { connectionId, scope } });
+
+export const saveMcpCredentials = async (connectionId: string, authType: McpAuthType, credentials: McpAuthInput) =>
+  (await apiRequest<{ server: McpServerItem }>("/mcp/auth/credentials", { method: "POST", body: { connectionId, authType, credentials } })).server;
+
+export const deleteMcpAuth = (connectionId: string) =>
+  apiRequest<{ server: McpServerItem }>(`/mcp/auth/${connectionId}`, { method: "DELETE" });

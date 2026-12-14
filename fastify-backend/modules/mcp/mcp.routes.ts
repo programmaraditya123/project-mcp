@@ -1,40 +1,45 @@
-import type { FastifyInstance, FastifyPluginAsync } from "fastify";
+import type { FastifyPluginAsync } from "fastify";
 import type { AppEnv } from "../../config/env.js";
-import { createMcpController, type McpService } from "./mcp.controller.js";
-import { createMcpService } from "./mcp.service.js";
+import { createMcpAuthController } from "./mcp.auth.controller.js";
+import { createMcpController } from "./mcp.controller.js";
+import { handleDemoVideoMcpRequest } from "./mcp.demo.js";
+import type { McpService } from "./mcp.service.js";
 
 export interface McpRoutesOptions {
-  env: Pick<AppEnv, "JWT_ACCESS_SECRET" | "MCP_ENCRYPTION_SECRET" | "INTERNAL_SERVICE_SECRET">;
-  mcpService?: McpService;
+  env: Pick<AppEnv, "INTERNAL_SERVICE_SECRET" | "FRONTEND_ORIGIN">;
+  mcpService: McpService;
 }
 
-/** Register user MCP server management, internal tool callback, and demo Video MCP server. */
-export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
-  fastify: FastifyInstance,
-  opts: McpRoutesOptions
-) => {
-  const service = opts.mcpService ?? createMcpService(fastify.db, opts.env);
-  const controller = createMcpController(service, opts.env);
+const strictRate = { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } };
+const bodyCap = 65_536;
 
-  fastify.get("/servers", { preHandler: [fastify.authenticate] }, controller.listServers);
-  fastify.post(
-    "/servers",
-    { preHandler: [fastify.authenticate], config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
-    controller.createServer
-  );
-  fastify.patch<{ Params: { id: string } }>("/servers/:id", { preHandler: [fastify.authenticate] }, controller.updateServer);
-  fastify.post<{ Params: { id: string } }>("/servers/:id/discover", { preHandler: [fastify.authenticate] }, controller.discoverServer);
-  fastify.post<{ Params: { id: string } }>(
-    "/servers/:id/execute",
-    { preHandler: [fastify.authenticate], config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
-    controller.executeTool
-  );
-  fastify.delete<{ Params: { id: string } }>("/servers/:id", { preHandler: [fastify.authenticate] }, controller.deleteServer);
+/** Register Universal MCP management, auth/OAuth, tool discovery & execution endpoints. */
+export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (app, opts) => {
+  const ctrl = createMcpController(opts.mcpService, opts.env);
+  const authCtrl = createMcpAuthController(opts.mcpService, opts.env);
+  const auth = { preHandler: [app.authenticate] };
 
-  fastify.post("/internal/execute", controller.internalExecute);
-  fastify.route({
-    method: ["GET", "POST", "DELETE"],
-    url: "/demo/video",
-    handler: controller.demoVideoMcp,
-  });
+  app.get("/servers", auth, ctrl.list);
+  app.get("/servers/:id", auth, ctrl.getDetails);
+  app.post("/servers", { ...auth, bodyLimit: bodyCap, ...strictRate }, ctrl.create);
+  app.patch("/servers/:id", { ...auth, bodyLimit: bodyCap }, ctrl.update);
+  app.delete("/servers/:id", auth, ctrl.remove);
+  app.post("/servers/:id/connect", { ...auth, ...strictRate }, ctrl.connect);
+  app.post("/servers/:id/disconnect", auth, ctrl.disconnect);
+  app.post("/servers/:id/reconnect", { ...auth, ...strictRate }, ctrl.connect);
+
+  app.get("/servers/:id/tools", auth, ctrl.listTools);
+  app.post("/servers/:id/tools/refresh", { ...auth, ...strictRate }, ctrl.connect);
+  app.patch("/tools/:id", { ...auth, bodyLimit: bodyCap }, ctrl.toggleTool);
+  app.post("/tools/:id/execute", { ...auth, bodyLimit: bodyCap, ...strictRate }, ctrl.executeTool);
+
+  app.post("/auth/discover", { ...auth, bodyLimit: bodyCap, ...strictRate }, authCtrl.discover);
+  app.post("/auth/oauth/start", { ...auth, bodyLimit: bodyCap, ...strictRate }, authCtrl.startOAuth);
+  app.get("/auth/oauth/callback", authCtrl.oauthCallback);
+  app.post("/auth/credentials", { ...auth, bodyLimit: bodyCap }, authCtrl.saveCredentials);
+  app.post("/auth/refresh", { ...auth, bodyLimit: bodyCap, ...strictRate }, authCtrl.refreshAuth);
+  app.delete("/auth/:connectionId", auth, authCtrl.deleteAuth);
+
+  app.post("/internal/execute", { bodyLimit: bodyCap }, ctrl.executeInternal);
+  app.all("/demo/video", handleDemoVideoMcpRequest);
 };

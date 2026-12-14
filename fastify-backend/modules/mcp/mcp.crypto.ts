@@ -1,57 +1,76 @@
 import crypto from "node:crypto";
-import type { McpAuthConfig, McpAuthType } from "./mcp.types.js";
+import type { AppEnv } from "../../config/env.js";
 
 const ALGO = "aes-256-gcm";
 
-function deriveKey(secret: string): Buffer {
-  return crypto.createHash("sha256").update(secret).digest();
+export interface CredentialCrypto {
+  activeVersion: string;
+  encryptJson: (value: unknown) => { ciphertext: string; version: string };
+  decryptJson: <T>(ciphertext: string | null, fallbackVersion?: string) => T | null;
+  encryptText: (plain: string) => { ciphertext: string; version: string };
+  decryptText: (ciphertext: string | null, fallbackVersion?: string) => string | null;
 }
 
-/** Encrypt per-user MCP server credentials using AES-256-GCM. */
-export function encryptMcpAuth(auth: McpAuthConfig | undefined, secret: string): string | null {
-  if (!auth) return null;
-  const hasContent = Boolean(auth.bearerToken || auth.apiKeyValue || (auth.customHeaders && Object.keys(auth.customHeaders).length > 0));
-  if (!hasContent) return null;
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv(ALGO, deriveKey(secret), iv);
-  const encrypted = Buffer.concat([cipher.update(JSON.stringify(auth), "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return `${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+const deriveAesKey = (rawSecret: string) => crypto.createHash("sha256").update(rawSecret).digest();
+
+function buildKeyRing(env: Pick<AppEnv, "JWT_ACCESS_SECRET" | "MCP_ENCRYPTION_SECRET" | "MCP_ENCRYPTION_KEYS_JSON">) {
+  const keys: Record<string, Buffer> = {};
+  if (env.MCP_ENCRYPTION_KEYS_JSON) {
+    const parsed = JSON.parse(env.MCP_ENCRYPTION_KEYS_JSON) as Record<string, string>;
+    for (const [ver, sec] of Object.entries(parsed)) {
+      if (sec) keys[ver] = deriveAesKey(sec);
+    }
+  }
+  const primary = env.MCP_ENCRYPTION_SECRET || env.JWT_ACCESS_SECRET;
+  const activeVersion = Object.keys(keys)[0] || "v1";
+  if (!keys[activeVersion]) keys[activeVersion] = deriveAesKey(primary);
+  keys.v1 = keys.v1 ?? deriveAesKey(primary);
+  return { activeVersion, keys };
 }
 
-/** Decrypt stored MCP credentials back into memory for outbound SDK calls only. */
-export function decryptMcpAuth(payload: string | null, secret: string): McpAuthConfig {
-  if (!payload) return {};
-  try {
-    const [ivB64, tagB64, dataB64] = payload.split(".");
-    if (!ivB64 || !tagB64 || !dataB64) return {};
-    const decipher = crypto.createDecipheriv(ALGO, deriveKey(secret), Buffer.from(ivB64, "base64url"));
-    decipher.setAuthTag(Buffer.from(tagB64, "base64url"));
-    const json = Buffer.concat([decipher.update(Buffer.from(dataB64, "base64url")), decipher.final()]).toString("utf8");
-    return JSON.parse(json) as McpAuthConfig;
-  } catch {
-    return {};
-  }
-}
+/** Build versioned AES-256-GCM credential encryptor supporting key rotation. */
+export function createCredentialCrypto(
+  env: Pick<AppEnv, "JWT_ACCESS_SECRET" | "MCP_ENCRYPTION_SECRET" | "MCP_ENCRYPTION_KEYS_JSON">
+): CredentialCrypto {
+  const { activeVersion, keys } = buildKeyRing(env);
 
-/** Convert decrypted auth config into outbound HTTP headers for MCP transport. */
-export function buildAuthHeaders(authType: McpAuthType, auth: McpAuthConfig): Record<string, string> {
-  if (authType === "bearer" && auth.bearerToken) {
-    return { authorization: `Bearer ${auth.bearerToken}` };
-  }
-  if (authType === "api_key" && auth.apiKeyValue) {
-    return { [auth.apiKeyHeader || "x-api-key"]: auth.apiKeyValue };
-  }
-  if (authType === "custom_headers" && auth.customHeaders) {
-    return { ...auth.customHeaders };
-  }
-  return {};
-}
+  const encryptText = (plain: string) => {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv(ALGO, keys[activeVersion], iv);
+    const enc = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return {
+      version: activeVersion,
+      ciphertext: `${activeVersion}:${iv.toString("base64url")}.${tag.toString("base64url")}.${enc.toString("base64url")}`,
+    };
+  };
 
-/** Build masked auth label safe for UI display. */
-export function summarizeMcpAuth(authType: McpAuthType, hasEncrypted: boolean): string {
-  if (authType === "none" || !hasEncrypted) return "No auth";
-  if (authType === "bearer") return "Bearer token configured";
-  if (authType === "api_key") return "API key configured";
-  return "Custom headers configured";
+  const decryptText = (ciphertext: string | null, fallbackVersion = "v1"): string | null => {
+    if (!ciphertext) return null;
+    const colonIdx = ciphertext.indexOf(":");
+    const ver = colonIdx > 0 ? ciphertext.slice(0, colonIdx) : fallbackVersion;
+    const body = colonIdx > 0 ? ciphertext.slice(colonIdx + 1) : ciphertext;
+    const [ivB64, tagB64, dataB64] = body.split(".");
+    const key = keys[ver];
+    if (!key || !ivB64 || !tagB64 || !dataB64) return null;
+    try {
+      const decipher = crypto.createDecipheriv(ALGO, key, Buffer.from(ivB64, "base64url"));
+      decipher.setAuthTag(Buffer.from(tagB64, "base64url"));
+      return Buffer.concat([decipher.update(Buffer.from(dataB64, "base64url")), decipher.final()]).toString("utf8");
+    } catch {
+      return null;
+    }
+  };
+
+  return {
+    activeVersion,
+    encryptText,
+    decryptText,
+    encryptJson: (val) => encryptText(JSON.stringify(val)),
+    decryptJson: <T>(c: string | null, v?: string) => {
+      const text = decryptText(c, v);
+      if (!text) return null;
+      try { return JSON.parse(text) as T; } catch { return null; }
+    },
+  };
 }

@@ -20,6 +20,9 @@ const envSchema = z.object({
   GO_LOG_URL: z.string().url().default("http://localhost:8080"),
   INTERNAL_SERVICE_SECRET: z.string().min(8).default("dev-internal-secret"),
   MCP_ENCRYPTION_SECRET: z.string().min(16).optional(),
+  MCP_ENCRYPTION_KEYS_JSON: z.string().optional(),
+  MCP_OAUTH_REDIRECT_URI: z.string().url().optional(),
+  ALLOW_LOCAL_MCP: z.coerce.boolean().default(false),
   FASTIFY_PUBLIC_URL: z.string().url().optional(),
 });
 

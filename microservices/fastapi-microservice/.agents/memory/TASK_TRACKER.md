@@ -1,11 +1,10 @@
 # Task Tracker — `fastapi-microservice`
 
 ## Completed
-- [x] Finalized `fastapi-microservice` tech stack (`pip`, Krutrim pluggable adapter, Python `mcp`, Zoho Catalyst) and `.agents/` specs
-- [x] Created `requirements.txt`, `.env.example`, `app/core/config.py`, `app/api/health.py`, `main.py`, and `server.py` (all `.py` 40–80 lines)
-- [x] Added `tests/test_live.py` (`pytest` 5/5 passing) and Zoho Catalyst AppSail config (`app-config.json`, `.catalystignore`, Linux `packages/`)
-- [x] Deployed `project-mcp-fastapi` to Zoho Catalyst AppSail Development (`https://project-mcp-fastapi-50048929163.development.catalystappsail.in`)
-- [x] Implemented pluggable Krutrim LLM layer (`app/llm/{base,catalog,krutrim_adapter,normalizer,registry}.py`), Python MCP tools (`app/mcp/`), direct Astra DB / Cassandra per-user logger (`app/logs/`, `migrations/001_chat_tool_logs.cql`), streaming chat orchestrator (`app/services/chat_service.py`), and `tests/test_ai_layer.py` (6/6 `pytest` passing)
+- [x] Configured FastAPI + Krutrim pluggable adapter (`app/llm/`), Python MCP tools (`app/mcp/`), and Astra/Cassandra chat logger (`app/logs/`)
+- [x] Deployed `project-mcp-fastapi` to Zoho Catalyst AppSail Development
+- [x] Updated `app/schemas/mcp.py`, `app/mcp/external_runner.py`, and `app/services/chat_service.py` to enforce untrusted external MCP description/output framing, propagate structured auth/execution errors, and emit `serverName` in `tool_call` SSE events
+- [x] Verified all tests (`python -m pytest`: 7/7 passing) and 40–80 line compliance
 
 ## Pending
-- [ ] Populate `KRUTRIM_API_KEY` and Astra DB / Cassandra credentials in `.env` and AppSail config
+- [ ] Populate `KRUTRIM_API_KEY` and Astra DB / Cassandra credentials in `.env` and AppSail config if rotating keys

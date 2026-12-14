@@ -17,6 +17,7 @@ export interface AuthLogInput {
 
 export interface LogService {
   emitAuthEvent: (input: AuthLogInput) => Promise<void>;
+  emitMcpEvent: (input: AuthLogInput & { latencyMs?: number }) => Promise<void>;
 }
 
 /** Create log service that forwards sanitized events to go-microservice (Cassandra). */
@@ -27,22 +28,18 @@ export function createLogService(
 ): LogService {
   const config: CassandraLogConfig = getCassandraLogConfig(env);
 
-  const emitAuthEvent = async (input: AuthLogInput): Promise<void> => {
-    const event: AuditLogEvent = buildAuditEvent({
-      category: "auth",
-      ...input,
-    });
-
+  const emitCategory = async (category: "auth" | "mcp_tool", input: AuthLogInput & { latencyMs?: number }) => {
+    const event: AuditLogEvent = buildAuditEvent({ category, ...input });
     const result = await forwardLogsToGo(config, [event], fetchFn);
     if (!result.delivered && result.error) {
-      logger.warn(
-        { requestId: input.requestId, action: input.action, reason: result.error },
-        "Cassandra log forwarding skipped/unavailable"
-      );
+      logger.warn({ requestId: input.requestId, action: input.action, reason: result.error }, "Cassandra log forwarding skipped/unavailable");
     } else if (!result.delivered) {
-      logger.info({ event }, "Auth audit event recorded locally");
+      logger.info({ event }, "Audit event recorded locally");
     }
   };
 
-  return { emitAuthEvent };
+  return {
+    emitAuthEvent: (input) => emitCategory("auth", input),
+    emitMcpEvent: (input) => emitCategory("mcp_tool", input),
+  };
 }

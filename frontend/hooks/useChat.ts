@@ -51,7 +51,7 @@ export function useChat() {
     abortRef.current = controller;
     const onEvent = (frame: SseFrame) => {
       if (frame.event === "token") store.appendToken(assistantId, String(frame.data.delta ?? ""));
-      if (frame.event === "tool_call") store.upsertToolTrace(assistantId, { call_id: String(frame.data.callId), name: String(frame.data.name), arguments: (frame.data.arguments as Record<string, unknown>) ?? {}, status: "running" });
+      if (frame.event === "tool_call") store.upsertToolTrace(assistantId, { call_id: String(frame.data.callId), name: String(frame.data.name), serverName: typeof frame.data.serverName === "string" ? frame.data.serverName : undefined, arguments: (frame.data.arguments as Record<string, unknown>) ?? {}, status: "running" });
       if (frame.event === "tool_result") store.upsertToolTrace(assistantId, frame.data as unknown as ToolExecutionTrace);
       if (frame.event === "error") store.setError(String(frame.data.message ?? "AI request failed"));
       if (frame.event === "done") store.finishTurn(assistantId, String(frame.data.provider ?? store.selectedProvider), String(frame.data.model ?? store.selectedModel));

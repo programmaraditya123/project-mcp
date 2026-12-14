@@ -1,6 +1,7 @@
 import type { DatabaseClient } from "./db.js";
+import { ensureMcpSchema } from "./mcpSchema.js";
 
-/** Ensure core Google auth, refresh token, and user MCP server tables exist in Neon. */
+/** Ensure core Google auth, refresh token, and normalized MCP tables exist in Neon. */
 export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
   await db.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
   await db.query(`
@@ -15,6 +16,7 @@ export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
+  await db.query(`CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))`);
   await db.query(`
     CREATE TABLE IF NOT EXISTS refresh_tokens (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -25,21 +27,14 @@ export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS mcp_servers (
-      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name VARCHAR(100) NOT NULL,
-      server_url TEXT NOT NULL,
-      transport VARCHAR(24) NOT NULL DEFAULT 'streamable_http',
-      auth_type VARCHAR(24) NOT NULL DEFAULT 'none',
-      encrypted_auth TEXT,
-      enabled BOOLEAN NOT NULL DEFAULT true,
-      discovered_tools JSONB NOT NULL DEFAULT '[]'::jsonb,
-      last_tested_at TIMESTAMPTZ,
-      last_error TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )
-  `);
+  await db.query(`CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens (user_id)`);
+  await ensureMcpSchema(db.query);
+}
+
+/** Verify required schema tables exist on startup. */
+export async function verifyCoreTables(db: DatabaseClient): Promise<string[]> {
+  const rows = await db.query<{ tablename: string }>(
+    `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`
+  );
+  return rows.map((r) => r.tablename);
 }

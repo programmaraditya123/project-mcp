@@ -3,6 +3,7 @@ export type ChatRole = "system" | "user" | "assistant" | "tool";
 export interface ToolExecutionTrace {
   call_id: string;
   name: string;
+  serverName?: string;
   description?: string;
   how_it_works?: string;
   arguments: Record<string, unknown>;

@@ -7,6 +7,7 @@ import styles from "./ChatComposer.module.scss";
 export interface ChatComposerProps {
   isStreaming: boolean;
   enableTools: boolean;
+  toolsCount?: number;
   activeModel: string;
   error: string | null;
   onToggleTools: (enabled: boolean) => void;
@@ -18,6 +19,7 @@ export interface ChatComposerProps {
 export function ChatComposer({
   isStreaming,
   enableTools,
+  toolsCount = 0,
   activeModel,
   error,
   onToggleTools,
@@ -57,7 +59,7 @@ export function ChatComposer({
             onClick={() => onToggleTools(!enableTools)}
           >
             <ToolWrenchIcon size={14} />
-            <span>{enableTools ? "MCP Tools: On" : "MCP Tools: Off"}</span>
+            <span>{enableTools ? `MCP Tools: On (${toolsCount})` : "MCP Tools: Off"}</span>
           </button>
           {isStreaming ? (
             <button type="button" className={styles.sendBtn} onClick={onStop} aria-label="Stop response">

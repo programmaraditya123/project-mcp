@@ -26,7 +26,7 @@ export function ToolCallCard({ trace }: ToolCallCardProps) {
       >
         <span className={styles.titleRow}>
           <ToolWrenchIcon size={15} />
-          <span>{trace.name}</span>
+          <span>{trace.serverName ? `${trace.serverName} · ${trace.name}` : trace.name}</span>
         </span>
         <span className={styles.meta}>
           <span className={statusClass}>{trace.status}</span>

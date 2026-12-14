@@ -1,5 +1,14 @@
 # Changelog — `fastify-backend`
 
+## [0.5.0] - 2026-12-14
+### Added
+- Built production Universal MCP Server Integration & Authentication System:
+  - Normalized Neon schema (`migrations/002_create_mcp_tables.sql`, `config/mcpSchema.ts`): `mcp_servers`, `mcp_credentials`, `mcp_oauth_tokens`, `mcp_tools`, `mcp_oauth_sessions` with transactional updates (`db.withTransaction`).
+  - Versioned AES-256-GCM credential keyring (`mcp.crypto.ts`) and SSRF/DNS-rebinding protection (`mcp.ssrf.ts`).
+  - Pluggable authentication providers (`mcp.auth.providers.ts`, `mcp.jwt.service.ts`, `mcp.auth.discovery.ts`, `mcp.oauth.{provider,refresh,service}.ts`) supporting `none`, `oauth2_1` (PKCE S256, RFC 9728/8414, DCR, rotating refresh with single-flight lock), `api_key`, `jwt_bearer`, `jwt_sign` (`HS256`/`RS256`/`ES256`), `basic`, and `custom_headers`.
+  - Bounded LRU/TTL session pool (`mcp.pool.ts`), paginated discovery (`mcp.discovery.ts`), Ajv schema validation (`mcp.execution.ts`), collision-safe LLM tool projection (`mcp.projector.ts`), REST routes mounted at `/api/mcp/*` and `/api/v1/mcp/*`, and `emitMcpEvent` audit logging.
+  - Added 20-scenario Vitest suite (`tests/mcp/{mcp.routes,mcp.core,mcp.oauth,mcp.security}.test.ts`).
+
 ## [0.4.0] - 2026-12-14
 ### Added
 - Implemented `modules/mcp/` with `@modelcontextprotocol/sdk` (`StreamableHTTPClientTransport` & `SSEClientTransport`), AES-256-GCM credential encryption (`mcp.crypto.ts`), Neon `mcp_servers` repository (`migrations/002_create_mcp_tables.sql`), tool schema validation, `/api/v1/mcp/internal/execute` callback for FastAPI, and built-in Video Sharing MCP server (`/api/v1/mcp/demo/video` exposing `find_your_videos`, `update_video_tags`, `update_video_description`).
