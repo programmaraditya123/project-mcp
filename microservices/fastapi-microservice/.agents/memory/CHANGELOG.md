@@ -1,5 +1,9 @@
 # Changelog — `fastapi-microservice`
 
+## [0.5.0] - 2026-12-21
+### Removed
+- Reverted external MCP server execution: deleted `app/mcp/external_runner.py`, `app/schemas/mcp.py`, and `tests/test_external_mcp.py`, and stripped `external_tools` / `tool_callback_url` from `app/schemas/chat.py`, `app/services/chat_service.py`, and `main.py`. Kept built-in Python tools (`app/mcp/builtin_tools.py`, `app/mcp/registry.py`).
+
 ## [0.4.0] - 2026-12-14
 ### Added
 - Built separate Astra DB / Cassandra conversation history storage (`migrations/002_conversations.cql`, `app/schemas/conversations.py`, `app/logs/astra_conversations.py`, `app/logs/conversation_store.py`, `app/api/conversations.py`), keeping `user_chat_logs` strictly for audit logs while persisting per-conversation metadata (`conversations`) and ordered messages (`conversation_messages`).

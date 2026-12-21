@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon, SendIcon, StopIcon } from "@/components/icons/ChatIcons";
+import { SendIcon, StopIcon } from "@/components/icons/ChatIcons";
 import { ThinkIcon } from "@/components/icons/NavIcons";
 import styles from "./ChatComposer.module.scss";
 
@@ -15,13 +15,12 @@ export interface ChatComposerProps {
   onToggleTools: (enabled: boolean) => void;
   onSend: (text: string) => Promise<void>;
   onStop: () => void;
-  onOpenMcp?: () => void;
 }
 
-/** ChatGPT-style floating pill composer with MCP tool toggle and send/stop trigger. */
+/** ChatGPT-style floating pill composer with built-in tool toggle and send/stop trigger. */
 export function ChatComposer({
   isStreaming, enableTools, toolsCount = 0, activeModel, error, centered = false,
-  onToggleTools, onSend, onStop, onOpenMcp,
+  onToggleTools, onSend, onStop,
 }: ChatComposerProps) {
   const [input, setInput] = useState("");
 
@@ -36,9 +35,6 @@ export function ChatComposer({
     <div className={centered ? styles.dockCentered : styles.dock}>
       {error && <div className={styles.errorBar}>{error}</div>}
       <div className={styles.pill}>
-        <button type="button" className={styles.plusBtn} onClick={onOpenMcp} aria-label="Manage MCP servers" title="Connect or manage MCP servers">
-          <PlusIcon size={18} />
-        </button>
         <textarea
           className={styles.textarea}
           rows={1}
@@ -57,10 +53,10 @@ export function ChatComposer({
             type="button"
             className={`${styles.toolToggle} ${enableTools ? styles.toolActive : ""}`}
             onClick={() => onToggleTools(!enableTools)}
-            title={enableTools ? "Disable MCP tools" : "Enable MCP tools"}
+            title={enableTools ? "Disable built-in tools" : "Enable built-in tools"}
           >
             <ThinkIcon size={15} />
-            <span>{enableTools ? `MCP (${toolsCount})` : "MCP Off"}</span>
+            <span>{enableTools ? `Tools (${toolsCount})` : "Tools Off"}</span>
           </button>
           {isStreaming ? (
             <button type="button" className={styles.sendBtn} onClick={onStop} aria-label="Stop response">

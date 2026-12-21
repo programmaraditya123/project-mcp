@@ -7,11 +7,9 @@ import { SparkleIcon } from "@/components/icons/BrandIcons";
 import { ComposeIcon, SidebarToggleIcon } from "@/components/icons/NavIcons";
 import { LibraryView } from "@/components/library/LibraryView";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { WorkspaceDrawers } from "@/components/workspace/WorkspaceDrawers";
 import { WorkspaceSidebar } from "@/components/workspace/WorkspaceSidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { useChat } from "@/hooks/useChat";
-import { useMcpServers } from "@/hooks/useMcpServers";
 import { buildLibraryItems, type LibraryCardItem } from "@/lib/libraryItems";
 import { useUiStore } from "@/stores/uiStore";
 import styles from "@/components/workspace/WorkspaceShell.module.scss";
@@ -22,7 +20,6 @@ export function LibraryWorkspace() {
   const router = useRouter();
   const auth = useAuth(true);
   const chat = useChat();
-  const mcp = useMcpServers();
   const { setSidebarOpen } = useUiStore();
 
   useEffect(() => {
@@ -44,7 +41,7 @@ export function LibraryWorkspace() {
       router.push("/");
       return;
     }
-    router.push("/plugins");
+    router.push("/");
   };
   const items = buildLibraryItems(chat.conversations, chat.tools);
 
@@ -52,10 +49,10 @@ export function LibraryWorkspace() {
     <div className={styles.shell}>
       <WorkspaceSidebar
         user={auth.user} activeRoute="library" activeId={chat.conversationId} activeMessages={chat.messages}
-        conversations={chat.conversations} serversCount={mcp.servers.length}
+        conversations={chat.conversations}
         onNewChat={goNewChat} onSelectConversation={(id) => { void chat.selectConversation(id); router.push("/"); }}
         onTogglePin={(id, p) => void chat.togglePinConversation(id, p)} onDeleteConversation={(id) => void chat.deleteConversation(id)}
-        onOpenLibrary={() => router.push("/library")} onOpenMcp={() => router.push("/plugins")} onLogout={auth.logout}
+        onOpenLibrary={() => router.push("/library")} onLogout={auth.logout}
       />
       <main className={styles.main}>
         <header className={styles.pluginTopBar}>
@@ -69,7 +66,6 @@ export function LibraryWorkspace() {
         </header>
         <LibraryView items={items} onNew={goNewChat} onSelectItem={handleSelectItem} />
       </main>
-      <WorkspaceDrawers mcp={mcp} />
       {auth.needsUsername && <UsernameSetupModal user={auth.user} isLoading={auth.isLoading} apiError={auth.error} onSubmit={auth.submitUsername} />}
     </div>
   );

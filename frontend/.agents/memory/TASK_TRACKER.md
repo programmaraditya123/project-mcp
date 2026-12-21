@@ -10,6 +10,8 @@
 - [x] Built dedicated `/plugins` and `/library` pages + collapsed icon-only sidebar rail (`CollapsedSidebarRail`)
 - [x] Connected separate Cassandra conversation history (`services/conversationService.ts`, `useChat`, `chatStore`, `SidebarChats`, `lib/conversationList.ts`) with date & time grouping (`Pinned`, `Recent · Today`, `Yesterday`, `Previous 7 Days`, `Previous Chats`) plus persisted pin/delete actions
 - [x] Verified `tsc --noEmit`, `eslint`, `vitest`, and `next build`
+- [x] Replaced default Next.js `app/favicon.ico` with branded Project-MCP `SparkleIcon` multi-size `app/favicon.ico`, `app/icon.svg`, and `app/apple-icon.png`
+- [x] Reverted and deleted MCP server management & `/plugins` UI (`components/mcp/`, `components/plugins/`, `app/plugins/`, `PluginBrandIcons.tsx`, `WorkspaceDrawers.tsx`, `hooks/useMcpServers.ts`, `services/mcpService.ts`, `types/mcp.types.ts`, `tests/mcp/`) and removed MCP/Plugins buttons from workspace navigation and composer
 
 ## Pending
 - [ ] Add end-to-end Playwright browser tests against deployed Vercel + AppSail URLs

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FileTypeIcon, GridViewIcon, ListViewIcon } from "@/components/icons/LibraryIcons";
+import { FileTypeIcon, FilterLinesIcon, GridViewIcon, ListViewIcon } from "@/components/icons/LibraryIcons";
 import { ChevronDownIcon, SearchIcon } from "@/components/icons/NavIcons";
-import { FilterLinesIcon } from "@/components/icons/PluginBrandIcons";
 import { filterLibraryItems, type LibraryCardItem, type LibraryTab } from "@/lib/libraryItems";
 import styles from "./LibraryView.module.scss";
 

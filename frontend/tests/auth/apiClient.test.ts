@@ -32,11 +32,6 @@ describe("same-origin API proxy and COOP headers", () => {
         destination:
           "https://project-mcp-fastify-50048929163.development.catalystappsail.in/api/v1/:path*",
       },
-      {
-        source: "/api/mcp/:path*",
-        destination:
-          "https://project-mcp-fastify-50048929163.development.catalystappsail.in/api/mcp/:path*",
-      },
     ]);
   });
 

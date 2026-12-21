@@ -1,7 +1,6 @@
 import type { DatabaseClient } from "./db.js";
-import { ensureMcpSchema } from "./mcpSchema.js";
 
-/** Ensure core Google auth, refresh token, and normalized MCP tables exist in Neon. */
+/** Ensure core Google auth and refresh token tables exist in Neon PostgreSQL. */
 export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
   await db.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
   await db.query(`
@@ -16,7 +15,9 @@ export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
-  await db.query(`CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))`);
+  await db.query(
+    `CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))`
+  );
   await db.query(`
     CREATE TABLE IF NOT EXISTS refresh_tokens (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -27,8 +28,9 @@ export async function ensureCoreSchema(db: DatabaseClient): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
-  await db.query(`CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens (user_id)`);
-  await ensureMcpSchema(db.query);
+  await db.query(
+    `CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens (user_id)`
+  );
 }
 
 /** Verify required schema tables exist on startup. */

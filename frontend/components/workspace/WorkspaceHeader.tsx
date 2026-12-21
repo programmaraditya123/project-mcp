@@ -1,7 +1,6 @@
 "use client";
 
 import { ModelSwitcher } from "@/components/chat/ModelSwitcher";
-import { ToolWrenchIcon } from "@/components/icons/ChatIcons";
 import { ComposeIcon, SidebarToggleIcon } from "@/components/icons/NavIcons";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useUiStore } from "@/stores/uiStore";
@@ -13,21 +12,17 @@ export interface WorkspaceHeaderProps {
   selectedModel: string;
   models: ModelDescriptor[];
   configured: boolean;
-  serversCount: number;
   onNewChat: () => void;
-  onOpenMcp: () => void;
   onSelectModel: (provider: string, model: string) => Promise<void>;
 }
 
-/** Minimal ChatGPT-style top header with mobile rail toggle, model switcher, MCP link, and theme switch. */
+/** Minimal ChatGPT-style top header with mobile rail toggle, model switcher, and theme switch. */
 export function WorkspaceHeader({
   selectedProvider,
   selectedModel,
   models,
   configured,
-  serversCount,
   onNewChat,
-  onOpenMcp,
   onSelectModel,
 }: WorkspaceHeaderProps) {
   const { setSidebarOpen } = useUiStore();
@@ -52,10 +47,6 @@ export function WorkspaceHeader({
         />
       </div>
       <div className={styles.rightGroup}>
-        <button type="button" className={styles.offerPill} onClick={onOpenMcp}>
-          <ToolWrenchIcon size={15} />
-          <span>MCP Servers ({serversCount})</span>
-        </button>
         <ThemeToggle variant="pill" />
       </div>
     </header>

@@ -44,6 +44,15 @@ export function ListViewIcon({ size = 16, className, ...rest }: IconProps) {
   );
 }
 
+/** Three-line horizontal filter funnel SVG icon for Library toolbar. */
+export function FilterLinesIcon({ size = 16, className, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} {...rest}>
+      <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Document / PDF / Tool file SVG icon for Library cards. */
 export function FileTypeIcon({ kind, size = 34 }: { kind: "doc" | "pdf" | "mcp"; size?: number }) {
   const label = kind === "pdf" ? "PDF" : kind === "mcp" ? "MCP" : "DOC";

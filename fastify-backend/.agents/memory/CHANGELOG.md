@@ -1,5 +1,9 @@
 # Changelog — `fastify-backend`
 
+## [0.6.0] - 2026-12-21
+### Removed
+- Reverted external MCP server management implementation: deleted `modules/mcp/`, `tests/mcp/`, `config/mcpSchema.ts`, and `migrations/002_create_mcp_tables.sql`, uninstalled `@modelcontextprotocol/sdk`, and removed MCP env vars and route wiring from `app.ts`, `config/env.ts`, `config/schema.ts`, and `modules/chat/`. Existing Neon DB tables were left untouched.
+
 ## [0.5.1] - 2026-12-14
 ### Added
 - Added authenticated conversation history proxy routes (`modules/chat/conversation.{schema,service,controller}.ts`, `chat.routes.ts`) for `GET /chat/conversations`, `GET /chat/conversations/:conversationId`, `PATCH /chat/conversations/:conversationId`, and `DELETE /chat/conversations/:conversationId` backed by separate Astra DB / Cassandra conversation storage on `fastapi-microservice`.

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import Any, Literal
 from pydantic import BaseModel, Field
-from app.schemas.mcp import ExternalMcpTool
 
 
 class ChatMessage(BaseModel):
@@ -41,8 +40,6 @@ class ChatStreamRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=60)
     enable_tools: bool = True
     max_tokens: int = Field(default=2048, ge=64, le=8192)
-    external_tools: list[ExternalMcpTool] = Field(default_factory=list)
-    tool_callback_url: str | None = Field(default=None, max_length=512)
 
 
 class ModelSelectRequest(BaseModel):

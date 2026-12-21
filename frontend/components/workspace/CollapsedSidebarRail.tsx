@@ -1,7 +1,6 @@
 "use client";
 
 import { SparkleIcon } from "@/components/icons/BrandIcons";
-import { ToolWrenchIcon } from "@/components/icons/ChatIcons";
 import { ChatBubbleIcon, LibraryIcon } from "@/components/icons/LibraryIcons";
 import { ComposeIcon, PinIcon, SearchIcon } from "@/components/icons/NavIcons";
 import { getUserInitials } from "@/components/theme/ThemeProvider";
@@ -10,17 +9,16 @@ import styles from "./WorkspaceSidebar.module.scss";
 
 export interface CollapsedSidebarRailProps {
   user: PublicUser;
-  activeRoute: "chat" | "library" | "plugins";
+  activeRoute: "chat" | "library";
   onExpand: () => void;
   onNewChat: () => void;
   onGoChat: () => void;
   onOpenLibrary: () => void;
-  onOpenPlugins: () => void;
 }
 
 /** Narrow icon-only collapsed sidebar rail matching the ChatGPT mini rail. */
 export function CollapsedSidebarRail({
-  user, activeRoute, onExpand, onNewChat, onGoChat, onOpenLibrary, onOpenPlugins,
+  user, activeRoute, onExpand, onNewChat, onGoChat, onOpenLibrary,
 }: CollapsedSidebarRailProps) {
   return (
     <aside className={styles.collapsedRail} aria-label="Collapsed workspace navigation">
@@ -42,9 +40,6 @@ export function CollapsedSidebarRail({
         </button>
         <button type="button" className={`${styles.railBtn} ${activeRoute === "library" ? styles.railBtnActive : ""}`} onClick={onOpenLibrary} aria-label="Library" title="Library">
           <LibraryIcon size={18} />
-        </button>
-        <button type="button" className={`${styles.railBtn} ${activeRoute === "plugins" ? styles.railBtnActive : ""}`} onClick={onOpenPlugins} aria-label="Plugins" title="Plugins">
-          <ToolWrenchIcon size={18} />
         </button>
       </div>
       <button type="button" className={styles.railAvatarBtn} onClick={onExpand} aria-label={user.displayName} title={user.displayName}>

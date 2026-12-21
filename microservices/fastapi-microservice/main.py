@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     conversation_store = CassandraConversationStore(http_client, settings)
     app.state.http_client, app.state.models, app.state.tools = http_client, models, tools
     app.state.chat_logger, app.state.conversation_store = chat_logger, conversation_store
-    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger, http_client, settings.internal_service_secret, conversation_store)
+    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger, conversation_store)
     logger.info("Started %s (%s/%s)", settings.service_name, settings.llm_provider, settings.llm_model)
     yield
     await http_client.aclose()

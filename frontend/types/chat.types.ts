@@ -2,7 +2,7 @@ export type ChatRole = "system" | "user" | "assistant" | "tool";
 export type StorageBackend = "astra_db" | "cassandra" | "memory_fallback";
 
 export interface ToolExecutionTrace {
-  call_id: string; name: string; serverName?: string; description?: string;
+  call_id: string; name: string; description?: string;
   how_it_works?: string; arguments: Record<string, unknown>; result?: unknown;
   status: "running" | "ok" | "error"; latency_ms?: number;
 }

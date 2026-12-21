@@ -8,8 +8,6 @@ import { pingRedis, type RedisClient } from "./config/redis.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import type { GoogleTokenVerifier } from "./modules/auth/google.verifier.js";
 import { chatRoutes } from "./modules/chat/chat.routes.js";
-import { mcpRoutes } from "./modules/mcp/mcp.routes.js";
-import { createMcpService } from "./modules/mcp/mcp.service.js";
 import authPlugin from "./plugins/auth.plugin.js";
 import bloomPlugin from "./plugins/bloom.plugin.js";
 import databasePlugin from "./plugins/database.plugin.js";
@@ -49,12 +47,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     reply.code(statusCode).send({ error: err.code ?? "ERROR", message });
   });
 
-  const mcpService = createMcpService(app.db, opts.env, app.log);
-  app.addHook("onClose", async () => { mcpService.closePool(); });
   await app.register(authRoutes, { prefix: "/api/v1/auth", env: opts.env, googleVerifier: opts.googleVerifier });
-  await app.register(mcpRoutes, { prefix: "/api/v1/mcp", env: opts.env, mcpService });
-  await app.register(mcpRoutes, { prefix: "/api/mcp", env: opts.env, mcpService });
-  await app.register(chatRoutes, { prefix: "/api/v1/chat", env: opts.env, mcpService });
+  await app.register(chatRoutes, { prefix: "/api/v1/chat", env: opts.env });
 
   return app;
 }

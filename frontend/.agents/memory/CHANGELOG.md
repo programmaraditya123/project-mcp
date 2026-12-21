@@ -1,5 +1,15 @@
 # Changelog — `frontend`
 
+## [0.8.0] - 2026-12-21
+### Removed
+- Reverted and deleted MCP server management and `/plugins` UI: `app/plugins/`, `components/plugins/`, `components/mcp/`, `components/icons/PluginBrandIcons.tsx`, `components/workspace/WorkspaceDrawers.tsx`, `hooks/useMcpServers.ts`, `services/mcpService.ts`, `types/mcp.types.ts`, and `tests/mcp/`.
+- Moved `FilterLinesIcon` to `components/icons/LibraryIcons.tsx` for `LibraryView.tsx`, removed `/api/mcp/:path*` rewrite from `next.config.ts`, and removed Plugins / MCP Server buttons from `WorkspaceSidebar`, `CollapsedSidebarRail`, `WorkspaceHeader`, `WorkspaceShell`, `LibraryWorkspace`, and `ChatComposer`.
+- Kept Chat, Library, Cassandra conversation history, Light/Dark mode, and new Project-MCP favicon assets.
+
+## [0.7.1] - 2026-12-21
+### Changed
+- Replaced the default Next.js `app/favicon.ico` with a custom branded Project-MCP favicon matching `SparkleIcon` (`#60a5fa` → `#a78bfa` → `#34d399` gradient on a dark slate rounded tile) as multi-size `app/favicon.ico` (16/32/48px), `app/icon.svg`, and full-bleed 180×180 `app/apple-icon.png`.
+
 ## [0.7.0] - 2026-12-14
 ### Added / Changed
 - Connected separate Cassandra/Astra conversation history endpoints via `services/conversationService.ts` (`GET/PATCH/DELETE /chat/conversations`), decoupled completely from audit logs.
