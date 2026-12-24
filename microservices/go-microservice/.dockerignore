@@ -1,5 +1,6 @@
 .git
-.github
 .env
 *.exe
 server
+tmp
+bin
