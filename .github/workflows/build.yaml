@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'microservice/go-microservice/**'
+      - 'microservices/go-microservice/**'
       - '.github/workflows/build.yaml'
 
   workflow_dispatch:
@@ -27,8 +27,8 @@ jobs:
       - name: Build and push Go microservice
         uses: docker/build-push-action@v6
         with:
-          context: ./microservice/go-microservice
-          file: ./microservice/go-microservice/Dockerfile
+          context: ./microservices/go-microservice
+          file: ./microservices/go-microservice/Dockerfile
           platforms: linux/amd64
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/go-microservice:latest
