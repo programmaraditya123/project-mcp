@@ -1,5 +1,9 @@
 # Monorepo Changelog
 
+## [0.3.1] - 2026-12-24
+### Added
+- Rebuilt `microservices/go-microservice/` as a production-grade Go 1.24 + `chi/v5` + `godotenv` server with `.env`/`.env.example` (port, timeouts, Cassandra, Astra DB, Redis, and internal secret config), Catalyst port precedence, structured JSON `slog` logging, `x-request-id` correlation, security headers, panic recovery, constant-time internal auth middleware, graceful shutdown, and unit tests (`go vet`, `go test ./...`, and `go build` passing; all `.go` files 40–80 lines).
+
 ## [0.3.0] - 2026-12-24
 ### Changed
 - Reset `frontend/` to a single unstyled welcome page (`app/layout.tsx`, `app/page.tsx`) with no CSS/SCSS/assets while preserving Vercel deployment config and `/api/v1/:path*` rewrite proxy.
