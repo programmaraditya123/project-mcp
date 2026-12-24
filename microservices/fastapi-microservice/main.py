@@ -1,50 +1,40 @@
-"""FastAPI application factory, lifespan wiring, correlation IDs, and error handling."""
+"""Minimal FastAPI health service for Project-MCP."""
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
-import logging
-from typing import AsyncIterator
+import os
 import uuid
-
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
-import httpx
+from pydantic import BaseModel
 
-from app.api.chat import router as chat_router
-from app.api.conversations import router as conversations_router
-from app.api.health import router as health_router
-from app.core.config import get_settings
-from app.llm.krutrim_adapter import KrutrimAdapter
-from app.llm.registry import ModelRegistry
-from app.logs.cassandra_logger import CassandraChatLogger
-from app.logs.conversation_store import CassandraConversationStore
-from app.mcp.registry import MCPToolRegistry
-from app.services.chat_service import ChatOrchestrator
-
-logger = logging.getLogger("fastapi-microservice")
+SERVICE_NAME = "fastapi-microservice"
+LIVE_MESSAGE = "your fastapi backend is live"
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Initialize shared HTTP pool, Krutrim adapter, MCP tools, logs, and conversation store."""
-    settings = get_settings()
-    http_client = httpx.AsyncClient()
-    models = ModelRegistry(settings)
-    models.register_adapter(KrutrimAdapter(http_client, settings))
-    tools = MCPToolRegistry()
-    chat_logger = CassandraChatLogger(http_client, settings)
-    conversation_store = CassandraConversationStore(http_client, settings)
-    app.state.http_client, app.state.models, app.state.tools = http_client, models, tools
-    app.state.chat_logger, app.state.conversation_store = chat_logger, conversation_store
-    app.state.orchestrator = ChatOrchestrator(models, tools, chat_logger, conversation_store)
-    logger.info("Started %s (%s/%s)", settings.service_name, settings.llm_provider, settings.llm_model)
-    yield
-    await http_client.aclose()
+class HealthResponse(BaseModel):
+    """Structured health and liveness payload."""
+
+    status: str
+    service: str
+    environment: str
+    message: str
+    request_id: str | None = None
+
+
+def build_health_payload(request: Request) -> HealthResponse:
+    """Create a consistent JSON health payload with correlation ID."""
+    return HealthResponse(
+        status="ok",
+        service=os.environ.get("SERVICE_NAME", SERVICE_NAME),
+        environment=os.environ.get("ENVIRONMENT", "development"),
+        message=LIVE_MESSAGE,
+        request_id=getattr(request.state, "request_id", None),
+    )
 
 
 def create_app() -> FastAPI:
-    """Build and configure the FastAPI application instance."""
-    app = FastAPI(title="Project-MCP FastAPI Microservice", version="0.2.0", lifespan=lifespan)
+    """Create and configure the minimal FastAPI health application."""
+    app = FastAPI(title="Project-MCP FastAPI Health Service", version="1.0.0")
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next) -> Response:
@@ -56,11 +46,31 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
-        return JSONResponse(status_code=500, content={"error": "INTERNAL_ERROR", "message": "Internal server error", "request_id": getattr(request.state, "request_id", None)})
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": "INTERNAL_ERROR",
+                "message": "Internal server error",
+                "request_id": getattr(request.state, "request_id", None),
+            },
+        )
 
-    app.include_router(health_router)
-    app.include_router(chat_router)
-    app.include_router(conversations_router)
+    @app.get("/", response_model=HealthResponse)
+    async def root_live(request: Request) -> HealthResponse:
+        return build_health_payload(request)
+
+    @app.get("/health", response_model=HealthResponse)
+    async def health_check(request: Request) -> HealthResponse:
+        return build_health_payload(request)
+
+    @app.get("/api/v1/health", response_model=HealthResponse)
+    async def api_health(request: Request) -> HealthResponse:
+        return build_health_payload(request)
+
+    @app.get("/api/v1/live", response_model=HealthResponse)
+    async def api_live(request: Request) -> HealthResponse:
+        return build_health_payload(request)
+
     return app
 
 

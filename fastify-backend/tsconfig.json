@@ -12,6 +12,6 @@
     "resolveJsonModule": true,
     "sourceMap": true
   },
-  "include": ["app.ts", "server.ts", "config/**/*.ts", "plugins/**/*.ts", "modules/**/*.ts"],
+  "include": ["app.ts", "server.ts"],
   "exclude": ["node_modules", "dist", "tests"]
 }

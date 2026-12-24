@@ -14,34 +14,35 @@ function resolveBackendApiBase(): string {
   return trimmed.endsWith("/api/v1") ? trimmed : `${trimmed}/api/v1`;
 }
 
+/** Build the proxy rewrite rules forwarding /api/v1 requests to Fastify. */
+function buildRewrites() {
+  const backend = resolveBackendApiBase();
+  return [
+    {
+      source: "/api/v1/:path*",
+      destination: `${backend}/:path*`,
+    },
+  ];
+}
+
+/** Build baseline HTTP headers returned on every frontend route. */
+function buildHeaders() {
+  return [
+    {
+      source: "/(.*)",
+      headers: [
+        {
+          key: "X-Content-Type-Options",
+          value: "nosniff",
+        },
+      ],
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
-  async rewrites() {
-    const backend = resolveBackendApiBase();
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${backend}/:path*`,
-      },
-    ];
-  },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          {
-            key: "Cross-Origin-Opener-Policy",
-            value: "same-origin-allow-popups",
-          },
-        ],
-      },
-    ];
-  },
-  experimental: {
-    agentFeedback: true,
-  },
-  cacheComponents: true,
-  partialPrefetching: true,
+  rewrites: async () => buildRewrites(),
+  headers: async () => buildHeaders(),
   reactCompiler: true,
 };
 

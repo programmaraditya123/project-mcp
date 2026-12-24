@@ -1,40 +1,42 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { SparkleIcon } from "@/components/icons/BrandIcons";
-import { HomeScreen } from "@/components/workspace/HomeScreen";
-import styles from "./page.module.scss";
 
 export const metadata: Metadata = {
-  title: "Workspace",
-  description:
-    "Authenticated Project-MCP conversational workspace with Google Auth and MCP tool support.",
+  title: "Welcome | Project-MCP",
+  description: "Project-MCP minimal welcome page.",
 };
 
-const workspaceCapabilities = [
-  "google-oauth",
-  "redis-bloom-username",
-  "neon-postgres",
-  "mcp-tools",
+const SERVICE_ENDPOINTS = [
+  {
+    name: "Fastify Backend Health",
+    path: "/api/v1/health",
+    description: "Gateway liveness endpoint hosted on Zoho Catalyst.",
+  },
+  {
+    name: "FastAPI Microservice Health",
+    path: "/health",
+    description: "Python microservice liveness endpoint hosted on Zoho Catalyst.",
+  },
 ] as const;
 
-function WorkspaceFallback() {
-  return (
-    <main className={styles.loadingScreen}>
-      <div className={styles.loadingInner}>
-        <SparkleIcon size={28} />
-        <span>Initializing Project-MCP...</span>
-      </div>
-    </main>
-  );
-}
-
-/** Root entry page rendering the authenticated Project-MCP workspace shell. */
+/** Minimal unstyled welcome page for Project-MCP. */
 export default function HomePage() {
   return (
-    <div data-workspace-capabilities={workspaceCapabilities.join(",")}>
-      <Suspense fallback={<WorkspaceFallback />}>
-        <HomeScreen />
-      </Suspense>
-    </div>
+    <main>
+      <header>
+        <h1>Welcome to Project-MCP</h1>
+        <p>The frontend is live with a minimal unstyled welcome page.</p>
+      </header>
+      <section>
+        <h2>Service Health Endpoints</h2>
+        <ul>
+          {SERVICE_ENDPOINTS.map((endpoint) => (
+            <li key={endpoint.path}>
+              <strong>{endpoint.name}</strong>: <code>{endpoint.path}</code> —{" "}
+              {endpoint.description}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   );
 }

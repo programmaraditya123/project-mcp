@@ -1,31 +1,36 @@
-"""Unit and route tests for fastapi-microservice live endpoints and port resolution."""
+"""Unit and route tests for minimal fastapi-microservice health endpoints."""
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings, resolve_listen_port
 from main import create_app
+from server import resolve_listen_port
 
 
 @pytest.fixture()
 def client() -> TestClient:
     """Create isolated FastAPI TestClient per test."""
-    get_settings.cache_clear()
     return TestClient(create_app())
 
 
-@pytest.mark.parametrize("path", ["/", "/health", "/api/v1/live"])
-def test_live_endpoints_return_expected_message(client: TestClient, path: str) -> None:
-    """Ensure live and health routes return 200 and expected message."""
-    response = client.get(path, headers={"x-request-id": "req-test-123"})
+@pytest.mark.parametrize("path", ["/", "/health", "/api/v1/health", "/api/v1/live"])
+def test_health_endpoints_return_ok(client: TestClient, path: str) -> None:
+    """Ensure all health routes return 200 with correlation IDs."""
+    response = client.get(path, headers={"x-request-id": "req-fastapi-123"})
     assert response.status_code == 200
+    assert response.headers["x-request-id"] == "req-fastapi-123"
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["service"] == "fastapi-microservice"
     assert payload["message"] == "your fastapi backend is live"
-    assert payload["request_id"] == "req-test-123"
-    assert response.headers["x-request-id"] == "req-test-123"
+    assert payload["request_id"] == "req-fastapi-123"
+
+
+def test_removed_chat_route_returns_404(client: TestClient) -> None:
+    """Ensure removed chat routes are no longer mounted."""
+    response = client.post("/internal/v1/chat", json={})
+    assert response.status_code == 404
 
 
 def test_resolve_listen_port_precedence(monkeypatch: pytest.MonkeyPatch) -> None:

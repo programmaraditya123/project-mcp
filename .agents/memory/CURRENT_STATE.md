@@ -1,10 +1,10 @@
 # Monorepo Current State
 
-**Last Updated:** 2026-12-13
-**Phase:** Google-only Auth backend + frontend integrated and verified; awaiting `.env` credentials (`GOOGLE_CLIENT_ID`, Neon `DATABASE_URL`, `REDIS_URL`).
+**Last Updated:** 2026-12-24
+**Phase:** Repository cleaned to minimal deployable baseline (unstyled frontend welcome page + Fastify and FastAPI health APIs).
 
 ## Status by Service
-- **`frontend/`**: Auth UI (`/login`, `/`), `.module.scss` theme, custom SVG icons, Zustand `authStore`, and Fastify auth integration complete (`eslint`, `vitest` 2/2, `next build` passing).
-- **`fastify-backend/`**: Pure TS Google-only Auth, RedisBloom (`ioredis` + `SET` fallback), Neon PostgreSQL (`@neondatabase/serverless`), and Cassandra log client complete (`tsc`, `vitest` 5/5 passing).
-- **`microservices/fastapi-microservice/`**: `main.py` stub; `.agents/` populated.
-- **`microservices/go-microservice/`**: `main.go` stub; `.agents/` populated.
+- **`frontend/`**: Single unstyled Next.js 16 welcome page (`app/layout.tsx`, `app/page.tsx`) with `/api/v1/:path*` rewrite proxy to `fastify-backend`. Removed `.agents/`, `AGENTS.md`, styles, components, hooks, stores, services, types, public assets, and extra routes. Verified `next build`, `typecheck`, and `vitest`.
+- **`fastify-backend/`**: Minimal pure TypeScript Fastify health API (`app.ts`, `server.ts`) exposing `/`, `/health`, and `/api/v1/health` with `x-request-id` correlation and Catalyst AppSail port resolution. Removed `.agents/`, `AGENTS.md`, `config/`, `modules/`, `plugins/`, and `migrations/`. Verified `typecheck`, `vitest` (5/5), and `tsc` build.
+- **`microservices/fastapi-microservice/`**: Minimal FastAPI health service (`main.py`, `server.py`) exposing `/`, `/health`, `/api/v1/health`, and `/api/v1/live` with `x-request-id` correlation and Catalyst AppSail port resolution. Removed `.agents/`, `AGENTS.md`, `app/`, and `migrations/`. Verified `pytest` (7/7).
+- **`microservices/go-microservice/`**: Removed completely.
