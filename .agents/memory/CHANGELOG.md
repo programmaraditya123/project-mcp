@@ -1,5 +1,37 @@
 # Monorepo Changelog
 
+## [0.5.2] - 2026-12-26
+### Changed
+- Converted the chat top-right green username badge into a circular profile icon linking to `/profile` (or `/auth` when signed out).
+- Converted the sidebar bottom-left badge into a status-dot + hamburger menu button opening an upward popover with `Profile`, `Settings`, `Add tools`, and `Sign in`/`Sign out`.
+- Added `/profile` (username, identity details, and extensible `FUTURE_PROFILE_FIELDS`) and `/settings` (extensible `PERMISSION_ITEMS` toggles persisted in `localStorage` plus `#tools` section) sharing `components/account/account.module.scss`.
+
+## [0.5.1] - 2026-12-26
+### Fixed
+- Enabled `autoInitSchema: true` for non-test environments in `fastify-backend/app.ts` so `db/schema.sql` tables auto-create on startup.
+- Updated `fastify-backend/plugins/neondb.ts` to resolve `db/schema.sql` from both `src`/`tsx` (`../db/schema.sql`) and compiled `dist/` (`../../db/schema.sql`) and log errors gracefully without crashing `/health`.
+
+## [0.5.0] - 2026-12-26
+### Changed
+- Rebranded platform UI and metadata to **TokenlessAI** (`https://tokenlessai.vidorahub.in`) across `frontend/app/layout.tsx`, `frontend/components/chat/chatTypes.ts`, and `fastify-backend/.env.example`.
+- Replaced `/` landing page with a fully responsive Claude/ChatGPT/Gemini-style chat workspace (`ChatWorkspace`, collapsible mobile `ChatSidebar`, `ChatMessageList` with starter prompts, floating `ChatComposer`).
+- Redesigned `/auth` with a cohesive emerald-green theme (`app/auth/auth.module.scss`, `components/auth/authComponents.module.scss`), top bar with `Back to chat` link, and responsive split layout.
+- Removed unused `SiteHeader`, `ServiceStatusSection`, and `home.module.scss`; updated `frontend/tests/home.test.tsx`.
+
+## [0.4.1] - 2026-12-26
+### Changed
+- Styled `frontend/` with a production-grade `.module.scss` design system (`app/globals.scss`, `Inter` via `next/font/google`, custom inline SVG icons in `components/ui/Icons.tsx`, no Tailwind or external icon packs).
+- Added sticky frosted-glass `SiteHeader`, redesigned `/` landing page (`app/page.tsx`, `ServiceStatusSection`), split-layout `/auth` portal with Google/Phone tabs and clear microcopy, and polished signed-in `AuthStatusPanel` with a live 5-minute auto-refresh countdown.
+- Replaced `app/auth/auth.module.css` with `auth.module.scss` and `components/auth/authComponents.module.scss`; updated `tests/home.test.tsx`.
+
+## [0.4.0] - 2026-12-26
+### Added
+- `fastify-backend/plugins/`: `neondb.ts` (`@neondatabase/serverless`), `redis.ts` (`ioredis`), `bloom.ts` (`BF.RESERVE`/`BF.EXISTS`/`BF.ADD`), and `jwt.ts` (`@fastify/jwt` access + `refresh` namespace, `@fastify/cookie` HTTP-only cookies, reusable `issueTokenPair`, and `authenticate` preHandler).
+- `fastify-backend/db/schema.sql`: Neon PostgreSQL schema with `users`, `auth_identities`, future-ready `voice_auth_profiles`, and rotating `sessions`.
+- `fastify-backend/modules/auth/`: Google ID token auth (`google-auth-library`), Telegram Gateway API phone OTP verification for `IN`, `US`, and `CA`, Bloom filter + Neon duplicate-username checking, reusable `issueSessionForUser` JWT flow, refresh token rotation, logout, `/me`, and `501` voice auth placeholder routes.
+- `frontend/`: Auth types/API client, `AuthProvider` with automatic 5-minute JWT refresh interval once signed in, `/auth` portal (`GoogleSignInButton`, `PhoneAuthForm`, `UsernameChecker`, `AuthStatusPanel`), and unit tests.
+- Updated `fastify-backend/.env.example` with Telegram Gateway, Bloom key, cookie security, and `FRONTEND_ORIGIN1`/`FRONTEND_ORIGIN2` entries.
+
 ## [0.3.1] - 2026-12-24
 ### Added
 - Rebuilt `microservices/go-microservice/` as a production-grade Go 1.24 + `chi/v5` + `godotenv` server with `.env`/`.env.example` (port, timeouts, Cassandra, Astra DB, Redis, and internal secret config), Catalyst port precedence, structured JSON `slog` logging, `x-request-id` correlation, security headers, panic recovery, constant-time internal auth middleware, graceful shutdown, and unit tests (`go vet`, `go test ./...`, and `go build` passing; all `.go` files 40–80 lines).

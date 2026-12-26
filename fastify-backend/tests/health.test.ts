@@ -44,8 +44,10 @@ describe("fastify-backend health endpoints", () => {
     expect(response.headers["x-request-id"]).toBe(body.requestId);
   });
 
-  it("returns 404 for removed routes", async () => {
-    const response = await app.inject({ method: "GET", url: "/api/v1/auth/me" });
-    expect(response.statusCode).toBe(404);
+  it("returns 401 for unauthenticated /api/v1/auth/me and 404 for unknown routes", async () => {
+    const meResponse = await app.inject({ method: "GET", url: "/api/v1/auth/me" });
+    expect(meResponse.statusCode).toBe(401);
+    const missingResponse = await app.inject({ method: "GET", url: "/api/v1/unknown" });
+    expect(missingResponse.statusCode).toBe(404);
   });
 });
