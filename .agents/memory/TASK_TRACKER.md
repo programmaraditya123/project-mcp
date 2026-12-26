@@ -20,7 +20,8 @@
 
 - [x] Enabled automatic idempotent `db/schema.sql` initialization in `fastify-backend` on dev/prod startup (resolving `schema.sql` in both `tsx` and `dist/` builds) and verified with `vitest` (12/12)
 - [x] Replaced chat top-right badge with circular profile icon, added bottom-left status-dot + hamburger popover menu (`Profile`, `Settings`, `Add tools`, `Sign in`/`Sign out`), and built extensible `/profile` and `/settings` pages (`typecheck`, `vitest` 7/7, `next build` passing)
+- [x] Built modular `fastapi-microservice` (`gateway`, `chat` with Astra DB/Cassandra batch writes, `voice_auth` with Groq Whisper/Deepgram/ElevenLabs), bridged through `fastify-backend`, and integrated live chat + Voice tab into `frontend/` (`pytest` 13/13, Fastify `vitest` 13/13, frontend `vitest` 7/7)
 
 ## Up Next
-- [ ] Implement voice authentication enrollment and verification on top of `voice_auth_profiles` schema
-- [ ] Add real `TELEGRAM_GATEWAY_TOKEN` to `fastify-backend/.env` and restart `fastify-backend` to auto-create Neon tables
+- [ ] Add `GROQ_API_KEY` (recommended free-tier voice STT) to `microservices/fastapi-microservice/.env` and optional speaker embedding model (e.g., SpeechBrain ECAPA-TDNN) for biometric voiceprint matching
+- [ ] Add real `TELEGRAM_GATEWAY_TOKEN` to `fastify-backend/.env` and Catalyst Console, plus redeploy `fastify-backend` and `fastapi-microservice`

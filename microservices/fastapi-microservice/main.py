@@ -1,13 +1,21 @@
-"""Minimal FastAPI health service for Project-MCP."""
+"""Modular FastAPI microservice for TokenlessAI (Voice Auth, Chat, Low-Token Gateway)."""
 from __future__ import annotations
 
-import os
 import uuid
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-SERVICE_NAME = "fastapi-microservice"
+from app.core.cassandra_store import create_chat_store
+from app.core.config import Settings, load_settings
+from app.core.security import build_error_payload
+from app.modules.chat.llm_adapter import create_llm_adapter
+from app.modules.chat.routes import router as chat_router
+from app.modules.gateway.registry import default_tool_registry
+from app.modules.gateway.routes import router as gateway_router
+from app.modules.voice_auth.providers import create_voice_provider
+from app.modules.voice_auth.routes import router as voice_router
+
 LIVE_MESSAGE = "your fastapi backend is live"
 
 
@@ -21,20 +29,26 @@ class HealthResponse(BaseModel):
     request_id: str | None = None
 
 
-def build_health_payload(request: Request) -> HealthResponse:
+def build_health_payload(request: Request, settings: Settings) -> HealthResponse:
     """Create a consistent JSON health payload with correlation ID."""
     return HealthResponse(
         status="ok",
-        service=os.environ.get("SERVICE_NAME", SERVICE_NAME),
-        environment=os.environ.get("ENVIRONMENT", "development"),
+        service=settings.service_name,
+        environment=settings.environment,
         message=LIVE_MESSAGE,
         request_id=getattr(request.state, "request_id", None),
     )
 
 
-def create_app() -> FastAPI:
-    """Create and configure the minimal FastAPI health application."""
-    app = FastAPI(title="Project-MCP FastAPI Health Service", version="1.0.0")
+def create_app(settings_override: Settings | None = None) -> FastAPI:
+    """Create and configure the modular FastAPI microservice."""
+    settings = settings_override or load_settings()
+    app = FastAPI(title="TokenlessAI FastAPI Microservice", version="2.0.0")
+    app.state.settings = settings
+    app.state.chat_store = create_chat_store(settings)
+    app.state.llm_adapter = create_llm_adapter(settings)
+    app.state.tool_registry = default_tool_registry
+    app.state.voice_provider = create_voice_provider(settings)
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next) -> Response:
@@ -46,31 +60,18 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
-        return JSONResponse(
-            status_code=500,
-            content={
-                "error": "INTERNAL_ERROR",
-                "message": "Internal server error",
-                "request_id": getattr(request.state, "request_id", None),
-            },
-        )
+        return JSONResponse(status_code=500, content=build_error_payload("INTERNAL_ERROR", "Internal server error", getattr(request.state, "request_id", None)))
 
     @app.get("/", response_model=HealthResponse)
-    async def root_live(request: Request) -> HealthResponse:
-        return build_health_payload(request)
-
     @app.get("/health", response_model=HealthResponse)
-    async def health_check(request: Request) -> HealthResponse:
-        return build_health_payload(request)
-
     @app.get("/api/v1/health", response_model=HealthResponse)
-    async def api_health(request: Request) -> HealthResponse:
-        return build_health_payload(request)
-
     @app.get("/api/v1/live", response_model=HealthResponse)
-    async def api_live(request: Request) -> HealthResponse:
-        return build_health_payload(request)
+    async def health(request: Request) -> HealthResponse:
+        return build_health_payload(request, settings)
 
+    app.include_router(gateway_router)
+    app.include_router(chat_router)
+    app.include_router(voice_router)
     return app
 
 

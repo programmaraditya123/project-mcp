@@ -1,5 +1,15 @@
 # Monorepo Changelog
 
+## [0.6.0] - 2026-12-27
+### Added
+- Rebuilt `microservices/fastapi-microservice/app/` with modular architecture:
+  - `core/`: typed `config.py`, constant-time `security.py` (`x-internal-secret`), and high-throughput `cassandra_store.py` (Astra DB Data API batch writer + in-memory fallback).
+  - `modules/gateway/`: zero-token deterministic intent router (`pdf.merge`, `pdf.split`, `pdf.compress`, `doc.summarize`) and extensible tool registry (`GET/POST /internal/v1/gateway/tools`, `POST /internal/v1/gateway/route`).
+  - `modules/chat/`: pluggable `KrutrimLLMAdapter`, minimal 6-message context window, gateway shortcut, and concurrent Cassandra writes (`POST /internal/v1/chat/send`, `GET /internal/v1/chat/conversations`).
+  - `modules/voice_auth/`: pluggable STT providers (`GroqWhisperProvider` recommended, `DeepgramNovaProvider`, `ElevenLabsScribeProvider`), anti-replay challenge generator, enrollment, and verification routes.
+- Added `fastify-backend` proxy bridges (`modules/proxy/fastapi.client.ts`, `modules/chat/chat.routes.ts`, `modules/voice/voice.routes.ts`) keeping `frontend` strictly behind `fastify-backend`.
+- Integrated live chat API + zero-token tool-routing badge and green **Voice** tab (`VoiceAuthPanel.tsx`) in `frontend/`.
+
 ## [0.5.2] - 2026-12-26
 ### Changed
 - Converted the chat top-right green username badge into a circular profile icon linking to `/profile` (or `/auth` when signed out).

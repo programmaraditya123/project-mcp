@@ -25,16 +25,11 @@ export function ChatMessageList({ messages, onPickPrompt }: ChatMessageListProps
           <BrandLogo size={42} />
           <h1 id="chat-greeting">How can I help you today?</h1>
           <p>
-            Welcome to {SITE_NAME}. Ask a question, plan workflows, or explore Model Context Protocol tools in one clean workspace.
+            Welcome to {SITE_NAME}. Ask a question, or request actions like merging PDFs to route straight to tools using zero LLM tokens.
           </p>
           <div className={styles.promptGrid}>
             {SUGGESTION_PROMPTS.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className={styles.promptCard}
-                onClick={() => onPickPrompt(item.prompt)}
-              >
+              <button key={item.label} type="button" className={styles.promptCard} onClick={() => onPickPrompt(item.prompt)}>
                 <strong>{item.label}</strong>
                 <span>{item.detail}</span>
               </button>
@@ -56,7 +51,15 @@ export function ChatMessageList({ messages, onPickPrompt }: ChatMessageListProps
           ) : (
             <div key={message.id} className={styles.assistantRow}>
               <BrandLogo size={28} className={styles.assistantAvatar} />
-              <div className={styles.assistantBody}>{message.content}</div>
+              <div className={styles.assistantBody}>
+                {message.toolInvocation && (
+                  <div className={styles.toolBadge} role="status">
+                    <span>Tool routed: {message.toolInvocation.tool_id}</span>
+                    {message.tokensSaved ? <span> · Saved ~{message.tokensSaved} tokens</span> : null}
+                  </div>
+                )}
+                <div>{message.content}</div>
+              </div>
             </div>
           ),
         )}

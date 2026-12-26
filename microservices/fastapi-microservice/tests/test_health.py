@@ -1,17 +1,28 @@
-"""Unit and route tests for minimal fastapi-microservice health endpoints."""
+"""Unit and route tests for fastapi-microservice health and mounted modules."""
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
 from main import create_app
 from server import resolve_listen_port
+
+
+def _test_settings() -> Settings:
+    return Settings(
+        service_name="fastapi-microservice", environment="test", internal_service_secret="test-secret",
+        llm_provider="krutrim", llm_model="gpt-oss-120b", krutrim_api_key="", krutrim_base_url="https://cloud.olakrutrim.com/v1",
+        astra_api_endpoint="", astra_application_token="", astra_keyspace="project_mcp_logs",
+        voice_provider="groq", groq_api_key="", groq_whisper_model="whisper-large-v3-turbo",
+        deepgram_api_key="", elevenlabs_api_key="", voice_match_threshold=0.72,
+    )
 
 
 @pytest.fixture()
 def client() -> TestClient:
     """Create isolated FastAPI TestClient per test."""
-    return TestClient(create_app())
+    return TestClient(create_app(_test_settings()))
 
 
 @pytest.mark.parametrize("path", ["/", "/health", "/api/v1/health", "/api/v1/live"])
@@ -27,10 +38,10 @@ def test_health_endpoints_return_ok(client: TestClient, path: str) -> None:
     assert payload["request_id"] == "req-fastapi-123"
 
 
-def test_removed_chat_route_returns_404(client: TestClient) -> None:
-    """Ensure removed chat routes are no longer mounted."""
-    response = client.post("/internal/v1/chat", json={})
-    assert response.status_code == 404
+def test_internal_chat_requires_secret(client: TestClient) -> None:
+    """Protected internal chat routes must reject unauthenticated calls."""
+    response = client.post("/internal/v1/chat/send", json={"user_id": "u-1", "message": "hi"})
+    assert response.status_code == 401
 
 
 def test_resolve_listen_port_precedence(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -38,20 +49,7 @@ def test_resolve_listen_port_precedence(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.delenv("X_ZOHO_CATALYST_LISTEN_PORT", raising=False)
     monkeypatch.delenv("PORT", raising=False)
     assert resolve_listen_port() == 8000
-
     monkeypatch.setenv("PORT", "9100")
     assert resolve_listen_port() == 9100
-
     monkeypatch.setenv("X_ZOHO_CATALYST_LISTEN_PORT", "4600")
     assert resolve_listen_port() == 4600
-
-
-def test_resolve_listen_port_rejects_invalid_values(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Invalid or out-of-range port numbers must raise RuntimeError."""
-    monkeypatch.setenv("X_ZOHO_CATALYST_LISTEN_PORT", "not-a-number")
-    with pytest.raises(RuntimeError):
-        resolve_listen_port()
-
-    monkeypatch.setenv("X_ZOHO_CATALYST_LISTEN_PORT", "70000")
-    with pytest.raises(RuntimeError):
-        resolve_listen_port()

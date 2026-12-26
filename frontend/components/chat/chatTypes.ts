@@ -1,12 +1,18 @@
+import type { GatewayToolInvocation } from "../../lib/chatApi";
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  toolInvocation?: GatewayToolInvocation | null;
+  tokensSaved?: number;
+  provider?: string;
 }
 
 export interface ChatConversation {
   id: string;
+  backendId?: string | null;
   title: string;
   messages: ChatMessage[];
   updatedAt: string;
@@ -24,9 +30,9 @@ export const SITE_URL = `https://${SITE_DOMAIN}`;
 
 export const SUGGESTION_PROMPTS: PromptSuggestion[] = [
   {
-    label: "Plan an MCP workflow",
-    detail: "Break down tools and permissions clearly",
-    prompt: "Help me design a secure Model Context Protocol workflow for my team.",
+    label: "Merge PDF files",
+    detail: "0 LLM tokens · routed to pdf.merge tool",
+    prompt: "Please merge PDF files into one document",
   },
   {
     label: "Draft a concise update",
@@ -35,8 +41,8 @@ export const SUGGESTION_PROMPTS: PromptSuggestion[] = [
   },
   {
     label: "Explain an architecture",
-    detail: "Gateway, database, and AI service roles",
-    prompt: "Explain how an API gateway, PostgreSQL, and an AI microservice work together.",
+    detail: "Gateway, Cassandra, and AI service roles",
+    prompt: "Explain how an API gateway, Cassandra, and an AI microservice work together.",
   },
   {
     label: "Review API design",
@@ -50,14 +56,10 @@ export function buildConversationTitle(prompt: string): string {
   return cleaned.length > 36 ? `${cleaned.slice(0, 36)}…` : cleaned;
 }
 
-export function createAssistantPreviewReply(prompt: string, username?: string): string {
-  const greeting = username ? `Thanks, @${username}.` : "Thanks for your message.";
-  return `${greeting} I received: "${prompt.trim()}" — live AI model streaming will connect here once the TokenlessAI reasoning microservice is enabled. You can manage your account and session anytime from the Sign in panel.`;
-}
-
 export function createEmptyConversation(): ChatConversation {
   return {
     id: `chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    backendId: null,
     title: "New chat",
     messages: [],
     updatedAt: new Date().toISOString(),
