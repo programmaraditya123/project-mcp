@@ -46,29 +46,32 @@ async function callTelegramGateway(
   return payload.result;
 }
 
-export function createDefaultAuthProviders(): AuthProviderClients {
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
-  const tgToken = process.env.TELEGRAM_GATEWAY_TOKEN;
-  const tgBase = process.env.TELEGRAM_GATEWAY_BASE_URL ?? DEFAULT_TG_BASE;
-  const otpTtl = Number(process.env.TELEGRAM_OTP_TTL_SECONDS ?? 300);
-  const oauthClient = new OAuth2Client(googleClientId);
+function getTelegramConfig() {
+  const token = process.env.TELEGRAM_GATEWAY_TOKEN?.trim();
+  if (!token) throw httpErr("TELEGRAM_GATEWAY_TOKEN is not configured", 503, "TELEGRAM_NOT_CONFIGURED");
+  const baseUrl = process.env.TELEGRAM_GATEWAY_BASE_URL?.trim() || DEFAULT_TG_BASE;
+  const otpTtl = Number(process.env.TELEGRAM_OTP_TTL_SECONDS || 300);
+  return { token, baseUrl, otpTtl: Number.isFinite(otpTtl) && otpTtl >= 30 ? otpTtl : 300 };
+}
 
+export function createDefaultAuthProviders(): AuthProviderClients {
   return {
     async verifyGoogleIdToken(idToken) {
-      if (!googleClientId) throw httpErr("GOOGLE_CLIENT_ID is not configured", 503, "GOOGLE_NOT_CONFIGURED");
-      const ticket = await oauthClient.verifyIdToken({ idToken, audience: googleClientId });
+      const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+      if (!clientId) throw httpErr("GOOGLE_CLIENT_ID is not configured", 503, "GOOGLE_NOT_CONFIGURED");
+      const ticket = await new OAuth2Client(clientId).verifyIdToken({ idToken, audience: clientId });
       const payload = ticket.getPayload();
       if (!payload?.sub || !payload.email) throw httpErr("Invalid Google ID token payload", 401, "INVALID_GOOGLE_TOKEN");
       return { sub: payload.sub, email: payload.email, name: payload.name ?? null, picture: payload.picture ?? null };
     },
     async sendTelegramOtp(phoneNumber) {
-      if (!tgToken) throw httpErr("TELEGRAM_GATEWAY_TOKEN is not configured", 503, "TELEGRAM_NOT_CONFIGURED");
-      const result = await callTelegramGateway("sendVerificationMessage", { phone_number: phoneNumber, code_length: 6, ttl: otpTtl }, tgToken, tgBase);
+      const { token, baseUrl, otpTtl } = getTelegramConfig();
+      const result = await callTelegramGateway("sendVerificationMessage", { phone_number: phoneNumber, code_length: 6, ttl: otpTtl }, token, baseUrl);
       return { requestId: String(result.request_id), expiresInSeconds: otpTtl };
     },
     async verifyTelegramOtp(requestId, code) {
-      if (!tgToken) throw httpErr("TELEGRAM_GATEWAY_TOKEN is not configured", 503, "TELEGRAM_NOT_CONFIGURED");
-      const result = await callTelegramGateway("checkVerificationStatus", { request_id: requestId, code }, tgToken, tgBase);
+      const { token, baseUrl } = getTelegramConfig();
+      const result = await callTelegramGateway("checkVerificationStatus", { request_id: requestId, code }, token, baseUrl);
       return (result.verification_status as { status?: string } | undefined)?.status === "code_valid";
     },
   };
