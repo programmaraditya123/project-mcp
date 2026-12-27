@@ -50,6 +50,10 @@ async function main() {
     } : {}),
     INTERNAL_SERVICE_SECRET: secret,
     LOG_LEVEL: "info",
+    VOICE_PROVIDER: fastApiSrc.VOICE_PROVIDER === "elevenlabs" ? "elevenlabs" : "deepgram",
+    ...(fastApiSrc.DEEPGRAM_API_KEY?.trim() ? { DEEPGRAM_API_KEY: fastApiSrc.DEEPGRAM_API_KEY.trim() } : {}),
+    ...(fastApiSrc.ELEVENLABS_API_KEY?.trim() ? { ELEVENLABS_API_KEY: fastApiSrc.ELEVENLABS_API_KEY.trim() } : {}),
+    VOICE_MATCH_THRESHOLD: fastApiSrc.VOICE_MATCH_THRESHOLD?.trim() || "0.72",
   });
   await api.updateConfig(fastify.id, {
     ...(fastify.configuration?.environment?.variables || {}),

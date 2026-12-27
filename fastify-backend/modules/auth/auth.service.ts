@@ -37,6 +37,7 @@ export function createAuthService(deps: AuthServiceDeps) {
     async loginWithGoogle(input: { idToken: string; username?: string }, meta: SessionRequestMeta) {
       const profile = await deps.providers.verifyGoogleIdToken(input.idToken);
       let user = await userRepo.findByGoogleSub(profile.sub);
+      if (!user) { const byEmail = await userRepo.findByEmail(profile.email); if (byEmail) user = (await userRepo.linkGoogleSub(byEmail.id, profile.sub)) ?? byEmail; }
       if (!user) {
         const username = await usernames.resolveUniqueUsername(input.username, profile.email.split("@")[0] ?? profile.name ?? "googleuser");
         user = await userRepo.createGoogleUser({ username, email: profile.email, googleSub: profile.sub, displayName: profile.name, avatarUrl: profile.picture });

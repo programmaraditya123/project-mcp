@@ -20,8 +20,6 @@ class Settings:
     astra_application_token: str
     astra_keyspace: str
     voice_provider: str
-    groq_api_key: str
-    groq_whisper_model: str
     deepgram_api_key: str
     elevenlabs_api_key: str
     voice_match_threshold: float
@@ -38,6 +36,11 @@ class Settings:
         """Return True when Krutrim LLM API key is configured."""
         return bool(self.krutrim_api_key)
 
+    @property
+    def is_voice_configured(self) -> bool:
+        """Return True when Deepgram or ElevenLabs API key is present."""
+        return bool(self.deepgram_api_key or self.elevenlabs_api_key)
+
 
 def load_settings() -> Settings:
     """Load settings from current process environment with safe defaults."""
@@ -48,20 +51,18 @@ def load_settings() -> Settings:
         threshold = 0.72
 
     return Settings(
-        service_name=os.environ.get("SERVICE_NAME", "fastapi-microservice"),
-        environment=os.environ.get("ENVIRONMENT", "development"),
-        internal_service_secret=os.environ.get("INTERNAL_SERVICE_SECRET", ""),
-        llm_provider=os.environ.get("LLM_PROVIDER", "krutrim").lower(),
-        llm_model=os.environ.get("LLM_MODEL", "gpt-oss-120b"),
-        krutrim_api_key=os.environ.get("KRUTRIM_API_KEY", ""),
-        krutrim_base_url=os.environ.get("KRUTRIM_BASE_URL", "https://cloud.olakrutrim.com/v1").rstrip("/"),
-        astra_api_endpoint=os.environ.get("ASTRA_DB_API_ENDPOINT", "").rstrip("/"),
-        astra_application_token=os.environ.get("ASTRA_DB_APPLICATION_TOKEN", ""),
-        astra_keyspace=os.environ.get("ASTRA_DB_KEYSPACE", "project_mcp_logs"),
-        voice_provider=os.environ.get("VOICE_PROVIDER", "groq").lower(),
-        groq_api_key=os.environ.get("GROQ_API_KEY", ""),
-        groq_whisper_model=os.environ.get("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo"),
-        deepgram_api_key=os.environ.get("DEEPGRAM_API_KEY", ""),
-        elevenlabs_api_key=os.environ.get("ELEVENLABS_API_KEY", ""),
+        service_name=os.environ.get("SERVICE_NAME", "fastapi-microservice").strip(),
+        environment=os.environ.get("ENVIRONMENT", "development").strip(),
+        internal_service_secret=os.environ.get("INTERNAL_SERVICE_SECRET", "").strip(),
+        llm_provider=os.environ.get("LLM_PROVIDER", "krutrim").strip().lower(),
+        llm_model=os.environ.get("LLM_MODEL", "gpt-oss-120b").strip(),
+        krutrim_api_key=os.environ.get("KRUTRIM_API_KEY", "").strip(),
+        krutrim_base_url=os.environ.get("KRUTRIM_BASE_URL", "https://cloud.olakrutrim.com/v1").strip().rstrip("/"),
+        astra_api_endpoint=os.environ.get("ASTRA_DB_API_ENDPOINT", "").strip().rstrip("/"),
+        astra_application_token=os.environ.get("ASTRA_DB_APPLICATION_TOKEN", "").strip(),
+        astra_keyspace=os.environ.get("ASTRA_DB_KEYSPACE", "project_mcp_logs").strip(),
+        voice_provider=os.environ.get("VOICE_PROVIDER", "deepgram").strip().lower(),
+        deepgram_api_key=os.environ.get("DEEPGRAM_API_KEY", "").strip(),
+        elevenlabs_api_key=os.environ.get("ELEVENLABS_API_KEY", "").strip(),
         voice_match_threshold=threshold,
     )

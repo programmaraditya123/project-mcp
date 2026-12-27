@@ -20,6 +20,7 @@ interface AuthContextValue {
   nextRefreshAt: string | null;
   loginWithGoogle(idToken: string, username?: string): Promise<void>;
   verifyPhoneCode(input: PhoneVerifyInput): Promise<void>;
+  applySession(session: AuthSessionResponse): void;
   refreshNow(): Promise<boolean>;
   logout(): Promise<void>;
   clearError(): void;
@@ -67,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyPhoneCode = useCallback(async (input: PhoneVerifyInput) => { setError(null); applySession(await authApi.verifyPhoneCode(input)); }, [applySession]);
   const logout = useCallback(async () => { await authApi.logout().catch(() => undefined); clearSession(); }, [clearSession]);
   const clearError = useCallback(() => setError(null), []);
-  const value = useMemo(() => ({ user, accessToken, isLoading, error, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, refreshNow, logout, clearError }), [user, accessToken, isLoading, error, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, refreshNow, logout, clearError]);
+  const value = useMemo(() => ({ user, accessToken, isLoading, error, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, applySession, refreshNow, logout, clearError }), [user, accessToken, isLoading, error, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, applySession, refreshNow, logout, clearError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

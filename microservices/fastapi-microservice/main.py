@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -21,13 +23,11 @@ LIVE_MESSAGE = "your fastapi backend is live"
 
 class HealthResponse(BaseModel):
     """Structured health and liveness payload."""
-
     status: str
     service: str
     environment: str
     message: str
     request_id: str | None = None
-
 
 def build_health_payload(request: Request, settings: Settings) -> HealthResponse:
     """Create a consistent JSON health payload with correlation ID."""
@@ -42,6 +42,8 @@ def build_health_payload(request: Request, settings: Settings) -> HealthResponse
 
 def create_app(settings_override: Settings | None = None) -> FastAPI:
     """Create and configure the modular FastAPI microservice."""
+    if settings_override is None and (Path(__file__).resolve().parent / ".env").exists():
+        load_dotenv(Path(__file__).resolve().parent / ".env", override=False)
     settings = settings_override or load_settings()
     app = FastAPI(title="TokenlessAI FastAPI Microservice", version="2.0.0")
     app.state.settings = settings

@@ -16,7 +16,7 @@ import styles from "./auth.module.scss";
 type AuthTab = "google" | "phone" | "voice";
 
 export default function AuthPage() {
-  const { user, isLoading, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, refreshNow, logout } = useAuth();
+  const { user, isLoading, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, applySession, refreshNow, logout } = useAuth();
   const [tab, setTab] = useState<AuthTab>("google");
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function AuthPage() {
               </div>
               {tab === "google" && <GoogleSignInButton onCredential={(idToken) => loginWithGoogle(idToken, username || undefined)} onError={(msg) => setError(msg || null)} />}
               {tab === "phone" && <PhoneAuthForm username={username} onVerified={verifyPhoneCode} onError={(msg) => setError(msg || null)} />}
-              {tab === "voice" && <VoiceAuthPanel username={username} onError={(msg) => setError(msg || null)} />}
+              {tab === "voice" && <VoiceAuthPanel username={username} onAuthenticated={applySession} onError={(msg) => setError(msg || null)} />}
             </section>
           </div>
         )}
