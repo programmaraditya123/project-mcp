@@ -74,7 +74,6 @@ describe("fastify-backend plugins", () => {
     await app.register(neondbPlugin, { executor: mockExecutor, autoInitSchema: true });
     expect(executed.some((stmt) => stmt.includes("CREATE SCHEMA IF NOT EXISTS public"))).toBe(true);
     expect(executed.some((stmt) => stmt.includes("CREATE TABLE IF NOT EXISTS public.users"))).toBe(true);
-    expect(executed.some((stmt) => stmt.includes("CREATE TABLE IF NOT EXISTS public.voice_auth_profiles"))).toBe(true);
     expect(executed.some((stmt) => stmt.includes("CREATE TABLE IF NOT EXISTS public.sessions"))).toBe(true);
   });
 });

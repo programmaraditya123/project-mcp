@@ -49,7 +49,6 @@ export default function ProfilePage() {
                 <div className={styles.fieldBox}><dt>Phone number</dt><dd>{user.phoneNumber ? `${user.phoneNumber} (${user.phoneCountryCode})` : "Not linked"}</dd></div>
                 <div className={styles.fieldBox}><dt>Member since</dt><dd>{formatDate(user.createdAt)}</dd></div>
                 <div className={styles.fieldBox}><dt>Last token refresh</dt><dd>{lastRefreshedAt ? new Date(lastRefreshedAt).toLocaleTimeString() : "Automatic every 5 min"}</dd></div>
-                <div className={styles.fieldBox}><dt>Voice authentication</dt><dd>{user.voiceEnabled ? "Enrolled" : "Coming soon"}</dd></div>
               </dl>
             </section>
             <section className={styles.card}>

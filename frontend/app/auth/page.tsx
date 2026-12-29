@@ -6,17 +6,16 @@ import { AuthStatusPanel } from "../../components/auth/AuthStatusPanel";
 import { GoogleSignInButton } from "../../components/auth/GoogleSignInButton";
 import { PhoneAuthForm } from "../../components/auth/PhoneAuthForm";
 import { UsernameChecker } from "../../components/auth/UsernameChecker";
-import { VoiceAuthPanel } from "../../components/auth/VoiceAuthPanel";
 import { SITE_DOMAIN, SITE_NAME } from "../../components/chat/chatTypes";
 import { ArrowLeftIcon } from "../../components/ui/ChatIcons";
 import { AlertCircleIcon, BrandLogo, PhoneIcon, RefreshIcon, ShieldIcon } from "../../components/ui/Icons";
 import { useAuth } from "../../hooks/useAuth";
 import styles from "./auth.module.scss";
 
-type AuthTab = "google" | "phone" | "voice";
+type AuthTab = "google" | "phone";
 
 export default function AuthPage() {
-  const { user, isLoading, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, applySession, refreshNow, logout } = useAuth();
+  const { user, isLoading, lastRefreshedAt, nextRefreshAt, loginWithGoogle, verifyPhoneCode, refreshNow, logout } = useAuth();
   const [tab, setTab] = useState<AuthTab>("google");
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +38,7 @@ export default function AuthPage() {
             <section className={styles.intro} aria-labelledby="auth-intro-title">
               <span className={styles.domainBadge}>{SITE_DOMAIN}</span>
               <h1 id="auth-intro-title">Sign in to {SITE_NAME}</h1>
-              <p>Access your AI chat workspace securely with Google, Telegram phone verification, or voice passphrase.</p>
+              <p>Access your AI chat workspace securely with Google or Telegram phone verification.</p>
               <ul className={styles.trustList}>
                 <li className={styles.trustItem}><span className={styles.trustIcon}><ShieldIcon size={17} /></span><div><strong>Unique username protection</strong><span>Usernames are verified instantly to prevent duplicate accounts.</span></div></li>
                 <li className={styles.trustItem}><span className={styles.trustIcon}><PhoneIcon size={17} /></span><div><strong>Telegram phone verification</strong><span>Supported for India (+91), United States (+1), and Canada (+1).</span></div></li>
@@ -56,11 +55,9 @@ export default function AuthPage() {
               <div className={styles.tabs} role="tablist" aria-label="Sign-in methods">
                 <button type="button" role="tab" aria-selected={tab === "google"} onClick={() => { setTab("google"); setError(null); }} className={`${styles.tab} ${tab === "google" ? styles.tabActive : ""}`}>Google</button>
                 <button type="button" role="tab" aria-selected={tab === "phone"} onClick={() => { setTab("phone"); setError(null); }} className={`${styles.tab} ${tab === "phone" ? styles.tabActive : ""}`}>Phone</button>
-                <button type="button" role="tab" aria-selected={tab === "voice"} onClick={() => { setTab("voice"); setError(null); }} className={`${styles.tab} ${tab === "voice" ? styles.tabActive : ""}`}>Voice</button>
               </div>
               {tab === "google" && <GoogleSignInButton onCredential={(idToken) => loginWithGoogle(idToken, username || undefined)} onError={(msg) => setError(msg || null)} />}
               {tab === "phone" && <PhoneAuthForm username={username} onVerified={verifyPhoneCode} onError={(msg) => setError(msg || null)} />}
-              {tab === "voice" && <VoiceAuthPanel username={username} onAuthenticated={applySession} onError={(msg) => setError(msg || null)} />}
             </section>
           </div>
         )}

@@ -176,7 +176,7 @@
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.35rem;
   padding: 0.3rem;
   border-radius: var(--radius-md);
@@ -218,49 +218,6 @@
   color: var(--danger);
   font-size: 0.88rem;
   font-weight: 500;
-}
-
-.voiceCard {
-  margin-top: 1.3rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid #d1fae5;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.85rem;
-
-  @media (max-width: 440px) {
-    flex-direction: column;
-  }
-}
-
-.voiceMeta {
-  display: flex;
-  gap: 0.7rem;
-  align-items: flex-start;
-
-  strong {
-    display: block;
-    font-size: 0.9rem;
-    color: #064e3b;
-  }
-
-  span {
-    font-size: 0.82rem;
-    color: #166534;
-  }
-}
-
-.soonBadge {
-  flex-shrink: 0;
-  padding: 0.24rem 0.65rem;
-  border-radius: var(--radius-full);
-  background: #d1fae5;
-  border: 1px solid #6ee7b7;
-  color: #065f46;
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .loadingCard {

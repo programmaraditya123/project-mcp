@@ -11,7 +11,7 @@ function createPhoneTestHarness() {
     if (sql.includes("FROM public.users WHERE phone_number")) return users.filter((u) => u.phone_number === params[0]);
     if (sql.includes("FROM public.users WHERE LOWER(username)")) return users.filter((u) => u.username === params[0]);
     if (sql.startsWith("INSERT INTO public.users (username, phone_number")) {
-      const user = { id: `u-${users.length + 1}`, username: params[0], email: null, display_name: null, avatar_url: null, phone_number: params[1], phone_country_code: params[2], phone_verified_at: new Date(), voice_enabled: false, voice_profile_id: null, primary_auth_method: "phone", created_at: new Date(), updated_at: new Date() };
+      const user = { id: `u-${users.length + 1}`, username: params[0], email: null, display_name: null, avatar_url: null, phone_number: params[1], phone_country_code: params[2], phone_verified_at: new Date(), primary_auth_method: "phone", created_at: new Date(), updated_at: new Date() };
       users.push(user);
       return [user];
     }
@@ -42,7 +42,7 @@ function createPhoneTestHarness() {
   return { executor, redis, providers };
 }
 
-describe("telegram phone auth (IN, US, CA) & voice placeholder", () => {
+describe("telegram phone auth (IN, US, CA)", () => {
   let app: FastifyInstance | null = null;
   afterEach(async () => { if (app) await app.close(); app = null; });
 
@@ -72,8 +72,5 @@ describe("telegram phone auth (IN, US, CA) & voice placeholder", () => {
     const okOtp = await app.inject({ method: "POST", url: "/api/v1/auth/phone/verify", payload: { requestId: "tg-req-001", code: "123456", country: "IN", phoneNumber: "9876543210", username: "raj_in" } });
     expect(okOtp.statusCode).toBe(200);
     expect(okOtp.json().user.phoneNumber).toBe("+919876543210");
-
-    const voiceRes = await app.inject({ method: "GET", url: "/api/v1/auth/voice/status" });
-    expect(voiceRes.statusCode).toBe(501);
   });
 });

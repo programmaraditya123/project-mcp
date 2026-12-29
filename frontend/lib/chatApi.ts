@@ -1,5 +1,3 @@
-import type { AuthSessionResponse } from "../types/auth";
-
 export interface GatewayToolInvocation {
   tool_id: string; tool_name: string; kind: "mcp_tool" | "builtin_service" | "external_api";
   confidence: number; required_inputs: string[];
@@ -21,12 +19,6 @@ export interface SavedMessageItem {
   content: string; tool_id?: string | null; created_at: string;
 }
 
-export interface VoiceProviderItem { id: string; name: string; recommended: boolean; free_tier: string; env_key: string; configured: boolean; }
-export interface VoiceChallenge { challenge_id: string; phrase: string; expires_in_seconds: number; }
-export interface VoiceVerifyResult extends Partial<AuthSessionResponse> {
-  verified: boolean; transcript: string; passphrase_score: number; speaker_score: number; provider: string; message: string;
-}
-
 async function callJson<T>(path: string, init: RequestInit = {}, accessToken?: string | null): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
@@ -46,10 +38,5 @@ export const chatApi = {
   },
   getConversationMessages(conversationId: string, accessToken: string): Promise<{ conversation_id: string; messages: SavedMessageItem[] }> {
     return callJson(`/api/v1/chat/conversations/${encodeURIComponent(conversationId)}/messages`, { method: "GET" }, accessToken);
-  },
-  getVoiceProviders: () => callJson<VoiceProviderItem[]>("/api/v1/voice/providers"),
-  createVoiceChallenge: () => callJson<VoiceChallenge>("/api/v1/voice/challenge", { method: "POST", body: "{}" }),
-  verifyVoice(input: { user_id: string; username?: string; challenge_phrase: string; audio_base64: string; mime_type?: string }): Promise<VoiceVerifyResult> {
-    return callJson<VoiceVerifyResult>("/api/v1/voice/verify", { method: "POST", body: JSON.stringify({ ...input, mime_type: input.mime_type ?? "audio/webm" }) });
   },
 };

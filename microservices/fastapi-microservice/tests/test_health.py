@@ -14,7 +14,6 @@ def _test_settings() -> Settings:
         service_name="fastapi-microservice", environment="test", internal_service_secret="test-secret",
         llm_provider="krutrim", llm_model="gpt-oss-120b", krutrim_api_key="", krutrim_base_url="https://cloud.olakrutrim.com/v1",
         astra_api_endpoint="", astra_application_token="", astra_keyspace="project_mcp_logs",
-        voice_provider="deepgram", deepgram_api_key="", elevenlabs_api_key="", voice_match_threshold=0.72,
     )
 
 

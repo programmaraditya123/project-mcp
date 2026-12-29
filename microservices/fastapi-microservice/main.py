@@ -1,4 +1,4 @@
-"""Modular FastAPI microservice for TokenlessAI (Voice Auth, Chat, Low-Token Gateway)."""
+"""Modular FastAPI microservice for TokenlessAI (Chat & Low-Token Gateway)."""
 from __future__ import annotations
 
 import uuid
@@ -15,8 +15,6 @@ from app.modules.chat.llm_adapter import create_llm_adapter
 from app.modules.chat.routes import router as chat_router
 from app.modules.gateway.registry import default_tool_registry
 from app.modules.gateway.routes import router as gateway_router
-from app.modules.voice_auth.providers import create_voice_provider
-from app.modules.voice_auth.routes import router as voice_router
 
 LIVE_MESSAGE = "your fastapi backend is live"
 
@@ -50,7 +48,6 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.state.chat_store = create_chat_store(settings)
     app.state.llm_adapter = create_llm_adapter(settings)
     app.state.tool_registry = default_tool_registry
-    app.state.voice_provider = create_voice_provider(settings)
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next) -> Response:
@@ -73,7 +70,6 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
 
     app.include_router(gateway_router)
     app.include_router(chat_router)
-    app.include_router(voice_router)
     return app
 
 

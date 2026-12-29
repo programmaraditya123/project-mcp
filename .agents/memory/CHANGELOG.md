@@ -1,5 +1,12 @@
 # Monorepo Changelog
 
+## [0.7.0] - 2026-12-29
+### Removed
+- Removed voice authentication across `microservices/fastapi-microservice/`, `fastify-backend/`, and `frontend/`:
+  - Deleted `microservices/fastapi-microservice/app/modules/voice_auth/` and `tests/test_voice_auth.py`; removed voice STT config (`VOICE_PROVIDER`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`, `VOICE_MATCH_THRESHOLD`) from `app/core/config.py`, `main.py`, `.env.example`, and `scripts/configure-appsail.cjs`.
+  - Deleted `fastify-backend/modules/voice/` and replaced `tests/chat_voice.test.ts` with `tests/chat.test.ts`; removed `/api/v1/auth/voice/*` routes, `voiceAuthSchema`, `voice_auth_profiles` table and `voice_*` columns from `db/schema.sql`, and `"voice"` auth method/fields from `auth.types.ts` and `auth.user.repo.ts`.
+  - Deleted `frontend/components/auth/VoiceAuthPanel.tsx`; removed the Voice tab and styles from `/auth`, voice fields from `/profile`, `accountConfig.ts`, `AuthStatusPanel.tsx`, `types/auth.ts`, `lib/chatApi.ts`, and test fixtures.
+
 ## [0.6.0] - 2026-12-27
 ### Added
 - Rebuilt `microservices/fastapi-microservice/app/` with modular architecture:

@@ -1,4 +1,4 @@
-export type AuthMethod = "google" | "phone" | "voice";
+export type AuthMethod = "google" | "phone";
 export type SupportedPhoneCountry = "IN" | "US" | "CA";
 
 export const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
@@ -25,8 +25,6 @@ export interface AuthUser {
   phoneNumber: string | null;
   phoneCountryCode: SupportedPhoneCountry | null;
   phoneVerifiedAt: string | null;
-  voiceEnabled: boolean;
-  voiceProfileId: string | null;
   primaryAuthMethod: AuthMethod;
   createdAt: string;
   updatedAt: string;

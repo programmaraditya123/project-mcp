@@ -1,4 +1,4 @@
-export type AuthMethod = "google" | "phone" | "voice";
+export type AuthMethod = "google" | "phone";
 export type SupportedPhoneCountry = "IN" | "US" | "CA";
 
 export const COUNTRY_DIAL_CODES: Record<SupportedPhoneCountry, string> = {
@@ -16,8 +16,6 @@ export interface AuthUser {
   phoneNumber: string | null;
   phoneCountryCode: SupportedPhoneCountry | null;
   phoneVerifiedAt: string | null;
-  voiceEnabled: boolean;
-  voiceProfileId: string | null;
   primaryAuthMethod: AuthMethod;
   createdAt: string;
   updatedAt: string;
@@ -62,15 +60,4 @@ export interface UsernameCheckResponse {
 export interface SessionRequestMeta {
   userAgent: string | null;
   ipAddress: string | null;
-}
-
-export interface VoiceAuthProfileRecord {
-  id: string;
-  userId: string;
-  embeddingRef: string | null;
-  modelVersion: string | null;
-  sampleCount: number;
-  status: "pending" | "enrolled" | "disabled";
-  enrolledAt: string | null;
-  lastVerifiedAt: string | null;
 }

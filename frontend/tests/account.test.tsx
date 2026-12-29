@@ -20,8 +20,6 @@ const mockSession: AuthSessionResponse = {
     phoneNumber: null,
     phoneCountryCode: null,
     phoneVerifiedAt: null,
-    voiceEnabled: false,
-    voiceProfileId: null,
     primaryAuthMethod: "google",
     createdAt: "2026-12-26T12:00:00.000Z",
     updatedAt: "2026-12-26T12:00:00.000Z",

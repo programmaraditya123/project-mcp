@@ -26,7 +26,7 @@ const formatCountdown = (targetIso: string | null, nowMs: number) => {
 };
 
 const methodLabel = (method: AuthUser["primaryAuthMethod"]) =>
-  method === "google" ? "Google Account" : method === "phone" ? "Telegram Phone" : "Voice Sign-In";
+  method === "google" ? "Google Account" : "Telegram Phone";
 
 /** Authenticated account overview showing live 5-minute session auto-refresh status. */
 export function AuthStatusPanel({ user, lastRefreshedAt, nextRefreshAt, onRefresh, onLogout }: AuthStatusPanelProps) {
@@ -63,7 +63,6 @@ export function AuthStatusPanel({ user, lastRefreshedAt, nextRefreshAt, onRefres
         <div className={styles.detailBox}><dt>Email address</dt><dd>{user.email ?? "Not linked"}</dd></div>
         <div className={styles.detailBox}><dt>Verified phone</dt><dd>{user.phoneNumber ? `${user.phoneNumber} (${user.phoneCountryCode})` : "Not linked"}</dd></div>
         <div className={styles.detailBox}><dt>Last token refresh</dt><dd>{formatTime(lastRefreshedAt)}</dd></div>
-        <div className={styles.detailBox}><dt>Voice sign-in</dt><dd>{user.voiceEnabled ? "Active" : "Coming soon"}</dd></div>
       </dl>
 
       <div className={styles.actionRow}>

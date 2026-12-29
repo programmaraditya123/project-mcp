@@ -20,10 +20,6 @@ def _make_settings() -> Settings:
         astra_api_endpoint="",
         astra_application_token="",
         astra_keyspace="project_mcp_logs",
-        voice_provider="deepgram",
-        deepgram_api_key="",
-        elevenlabs_api_key="",
-        voice_match_threshold=0.72,
     )
 
 

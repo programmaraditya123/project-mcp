@@ -7,7 +7,6 @@ import bloomPlugin, { type BloomPluginOptions } from "./plugins/bloom.js";
 import jwtPlugin, { type JwtPluginOptions } from "./plugins/jwt.js";
 import { authRoutes, type AuthRoutesOptions } from "./modules/auth/auth.routes.js";
 import { chatRoutes, type ChatRoutesOptions } from "./modules/chat/chat.routes.js";
-import { voiceRoutes, type VoiceRoutesOptions } from "./modules/voice/voice.routes.js";
 
 export interface HealthPayload {
   status: "ok"; service: "fastify-backend"; environment: string; message: string; requestId: string;
@@ -16,7 +15,7 @@ export interface HealthPayload {
 export interface BuildAppOptions {
   environment?: string; frontendOrigin?: string; enableLogger?: boolean;
   neondb?: NeonPluginOptions; redis?: RedisPluginOptions; bloom?: BloomPluginOptions;
-  jwt?: JwtPluginOptions; auth?: AuthRoutesOptions; chat?: ChatRoutesOptions; voice?: VoiceRoutesOptions;
+  jwt?: JwtPluginOptions; auth?: AuthRoutesOptions; chat?: ChatRoutesOptions;
 }
 
 const LIVE_MESSAGE = "your fastify backend is live";
@@ -52,7 +51,6 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(jwtPlugin, options.jwt ?? {});
   await app.register(authRoutes, { ...(options.auth ?? {}), prefix: "/api/v1/auth" });
   await app.register(chatRoutes, { ...(options.chat ?? {}), prefix: "/api/v1/chat" });
-  await app.register(voiceRoutes, { ...(options.voice ?? {}), prefix: "/api/v1/voice" });
 
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-request-id", String(request.id));

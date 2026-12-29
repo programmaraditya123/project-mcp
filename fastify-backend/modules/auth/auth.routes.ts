@@ -14,7 +14,7 @@ const SUPPORTED_COUNTRIES = [
   { code: "CA", name: "Canada", dialCode: COUNTRY_DIAL_CODES.CA },
 ] as const;
 
-/** Register authentication, username Bloom check, refresh, and voice-ready routes. */
+/** Register authentication, username Bloom check, and token refresh routes. */
 export async function authRoutes(
   app: FastifyInstance,
   options: AuthRoutesOptions = {},
@@ -36,9 +36,6 @@ export async function authRoutes(
   app.post("/google", controller.googleAuth);
   app.post("/phone/send", controller.sendPhoneCode);
   app.post("/phone/verify", controller.verifyPhoneCode);
-  app.post("/voice/enroll", controller.voiceStatus);
-  app.post("/voice/verify", controller.voiceStatus);
-  app.get("/voice/status", controller.voiceStatus);
   app.post("/refresh", controller.refresh);
   app.post("/logout", controller.logout);
   app.get("/me", { preHandler: [app.authenticate] }, controller.me);

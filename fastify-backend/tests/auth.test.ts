@@ -11,7 +11,7 @@ function createInMemoryStores() {
     if (sql.includes("WHERE id =")) return users.filter((u) => u.id === params[0]);
     if (sql.includes("LOWER(username)")) return users.filter((u) => String(u.username).toLowerCase() === String(params[0]).toLowerCase());
     if (sql.startsWith("INSERT INTO public.users (username, email")) {
-      const user = { id: `user-${users.length + 1}`, username: params[0], email: params[1], google_sub: params[2], display_name: params[3], avatar_url: params[4], phone_number: null, phone_country_code: null, phone_verified_at: null, voice_enabled: false, voice_profile_id: null, primary_auth_method: "google", created_at: new Date(), updated_at: new Date() };
+      const user = { id: `user-${users.length + 1}`, username: params[0], email: params[1], google_sub: params[2], display_name: params[3], avatar_url: params[4], phone_number: null, phone_country_code: null, phone_verified_at: null, primary_auth_method: "google", created_at: new Date(), updated_at: new Date() };
       users.push(user);
       return [user];
     }
